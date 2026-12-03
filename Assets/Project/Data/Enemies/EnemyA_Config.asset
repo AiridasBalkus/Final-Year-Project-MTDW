@@ -45,7 +45,10 @@ MonoBehaviour:
   preferredDistance: 1.8
   minDistance: 1.3
   reachBuffer: 0.4
-  repositionTimeMin: 0.5
-  repositionTimeMax: 1.5
+  repositionTimeMin: 1
+  repositionTimeMax: 2
   recoverTime: 0.8
   staggerTime: 1.5
+  retaliateHits: 0
+  retaliateWindow: 2.5
+  retaliateAttack: 0

@@ -37,6 +37,7 @@ public abstract class PlayModeTest
     // return true when the test is done
     protected abstract bool Step(float now);
     protected virtual void Setup() { }
+    protected virtual void Teardown() { } // runs on pass, fail and timeout
     protected virtual void OnLog(string line) { }
 
     public void Begin()
@@ -97,6 +98,7 @@ public abstract class PlayModeTest
         finished = true;
         EditorApplication.update -= Tick;
         Application.logMessageReceived -= HandleLog;
+        Teardown();
 
         int total = passed + failures.Count;
         Log(failures.Count == 0 ? $"PASSED {passed}/{total}" : $"FAILED {failures.Count}/{total}");

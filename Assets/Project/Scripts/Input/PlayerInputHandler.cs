@@ -39,6 +39,12 @@ public class PlayerInputHandler : MonoBehaviour
         controls.Player.Heal.performed -= OnHeal;
         controls.Player.Interact.performed -= OnInteract;
         controls.Player.Disable();
+
+        // Update stops while disabled (pause menu), so held values would stay stuck
+        Move = Vector2.zero;
+        Look = Vector2.zero;
+        SprintHeld = false;
+        BlockHeld = false;
     }
 
     void OnDestroy()

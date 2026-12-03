@@ -50,5 +50,5 @@ MonoBehaviour:
   recoverTime: 1.2
   staggerTime: 2
   retaliateHits: 3
-  retaliateWindow: 3.5
+  retaliateWindow: 2.5
   retaliateAttack: 1
