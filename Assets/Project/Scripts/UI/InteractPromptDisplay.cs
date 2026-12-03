@@ -1,11 +1,11 @@
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 
 // "E  Rest" while the player stands at something they can use.
 public class InteractPromptDisplay : MonoBehaviour
 {
     public PlayerInteractor interactor;
-    public Text label;
+    public TMP_Text label;
 
     void Update()
     {

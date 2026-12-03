@@ -63,6 +63,13 @@ public class GameLoop : MonoBehaviour
         Respawn();
     }
 
+    // pause menu: same as a respawn, without the death
+    public void RestartFromCheckpoint()
+    {
+        Debug.Log("[Level] restart from checkpoint");
+        Respawn();
+    }
+
     void Respawn()
     {
         ResetEnemies();

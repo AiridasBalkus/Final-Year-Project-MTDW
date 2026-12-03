@@ -1,6 +1,6 @@
 using System.Reflection;
 using UnityEngine;
-using UnityEngine.UI;
+using TMPro;
 
 // Checkpoints, death and respawn in Area01.
 // 1. dying before any rest: YOU DIED fades in, the body stays put, respawn at the level start
@@ -19,7 +19,7 @@ public class CheckpointRespawnTest : PlayModeTest
     Checkpoint checkpoint;
     PlayerInteractor interactor;
     HealFlask flask;
-    Text prompt;
+    TMP_Text prompt;
     CanvasGroup deathScreen;
     EnemyBrain startEnemy, hallEnemy;
     Vector3 levelStart, deathPosition;
@@ -36,7 +36,7 @@ public class CheckpointRespawnTest : PlayModeTest
         checkpoint = GameObject.Find("Checkpoint_01").GetComponent<Checkpoint>();
         interactor = Fsm.GetComponent<PlayerInteractor>();
         flask = Fsm.GetComponent<HealFlask>();
-        prompt = GameObject.Find("InteractPrompt").GetComponent<Text>();
+        prompt = GameObject.Find("InteractPrompt").GetComponent<TMP_Text>();
         deathScreen = GameObject.Find("DeathScreen").GetComponent<CanvasGroup>();
         startEnemy = GameObject.Find("EnemyA_Start").GetComponent<EnemyBrain>();
         hallEnemy = GameObject.Find("EnemyA_Hall_1").GetComponent<EnemyBrain>();

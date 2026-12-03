@@ -66,12 +66,26 @@ public static class Area01Builder
         Object.DestroyImmediate(boss.GetComponent<MeshCollider>());
         boss.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
 
+        AddArenaEntry(root.Find("6_BossArena"));
+
         NavMeshSurface surface = root.gameObject.AddComponent<NavMeshSurface>();
         surface.collectObjects = CollectObjects.Children;
         surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
 
         Selection.activeGameObject = root.gameObject;
         Debug.Log("[Level] Area01 grey box rebuilt, bake the NavMesh on Level");
+    }
+
+    // end-of-demo zone just past the boss door, until the boss exists
+    public static ArenaEntry AddArenaEntry(Transform parent)
+    {
+        ArenaEntry entry = new GameObject("ArenaEntry").AddComponent<ArenaEntry>();
+        entry.transform.SetParent(parent, false);
+        entry.transform.position = new Vector3(0f, 2f, 75f);
+        entry.size = new Vector3(24f, 4f, 4f);
+        entry.player = Object.FindAnyObjectByType<PlayerCombatFSM>().transform;
+        entry.endOfDemo = Object.FindAnyObjectByType<EndOfDemoScreen>(FindObjectsInactive.Include);
+        return entry;
     }
 
     static void Room(string name, float x0, float x1, float z0, float z1)
