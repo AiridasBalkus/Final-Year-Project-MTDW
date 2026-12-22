@@ -1,11 +1,10 @@
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.ProBuilder;
 
-// Rebuilds the Area01 grey box under a "Level" root in the open scene, so the layout can be tweaked
-// here and rebuilt. Path runs along +Z: start room, checkpoint 1, corridor, hall, antechamber, door, arena.
-// Enemies and the player aren't touched, they're placed in the scene.
+// Rebuilds the Area01 grey box (rooms along +Z) under "Level"; enemies and player are placed in the scene.
 public static class Area01Builder
 {
     const float WallHeight = 4f;
@@ -59,6 +58,8 @@ public static class Area01Builder
         GameObject door = Box("BossDoor", root, new Vector3(0f, WallHeight / 2f, 72f), new Vector3(DoorGap, WallHeight, WallThickness), doorMat);
         GameObjectUtility.SetStaticEditorFlags(door, 0);
         door.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+        NavMeshObstacle obstacle = door.AddComponent<NavMeshObstacle>(); // blocks the doorway while shut
+        obstacle.size = new Vector3(DoorGap, WallHeight, WallThickness);
         door.AddComponent<BossDoor>().range = 2.5f;
 
         // flat marker, no collider so it doesn't block anything
@@ -76,7 +77,6 @@ public static class Area01Builder
         Debug.Log("[Level] Area01 grey box rebuilt, bake the NavMesh on Level");
     }
 
-    // end-of-demo zone just past the boss door, until the boss exists
     public static ArenaEntry AddArenaEntry(Transform parent)
     {
         ArenaEntry entry = new GameObject("ArenaEntry").AddComponent<ArenaEntry>();
@@ -84,7 +84,7 @@ public static class Area01Builder
         entry.transform.position = new Vector3(0f, 2f, 75f);
         entry.size = new Vector3(24f, 4f, 4f);
         entry.player = Object.FindAnyObjectByType<PlayerCombatFSM>().transform;
-        entry.endOfDemo = Object.FindAnyObjectByType<EndOfDemoScreen>(FindObjectsInactive.Include);
+        entry.fight = Object.FindAnyObjectByType<BossFight>();
         return entry;
     }
 

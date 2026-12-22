@@ -6,8 +6,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// Builds the grey-box menus in the HUD's style: the ControlsPanel, PauseMenu and EndOfDemoScreen prefabs,
-// and the MainMenu scene. Scene references (GamePause, GameLoop, ...) are wired in Area01, not here.
+// Builds the menu/HUD prefabs and the MainMenu scene; scene references are wired in Area01.
 public static class MenuBuilder
 {
     const string PrefabFolder = "Assets/Project/Prefabs/UI/";
@@ -17,6 +16,7 @@ public static class MenuBuilder
 
     static readonly Color PanelColor = new Color(0f, 0f, 0f, 0.65f);
     static readonly Color Accent = new Color(0.62f, 0.08f, 0.08f, 1f); // health bar red
+    static readonly Color Gold = new Color(0.85f, 0.68f, 0.3f, 1f);
     static TMP_FontAsset font;
 
     [MenuItem("MTDW/UI/Rebuild Menu Prefabs")]
@@ -25,7 +25,8 @@ public static class MenuBuilder
         font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         BuildControlsPanel();
         BuildPauseMenu();
-        BuildEndOfDemo();
+        BuildVictory();
+        BuildBossHealthBar();
         Debug.Log("[Menu] menu prefabs rebuilt");
     }
 
@@ -108,21 +109,58 @@ public static class MenuBuilder
         Object.DestroyImmediate(root);
     }
 
-    static void BuildEndOfDemo()
+    static void BuildVictory()
     {
-        GameObject root = Canvas("EndOfDemoScreen", 20);
-        EndOfDemoScreen screen = root.AddComponent<EndOfDemoScreen>();
+        GameObject root = Canvas("VictoryScreen", 20);
+        VictoryScreen screen = root.AddComponent<VictoryScreen>();
 
         GameObject panel = Stretch(new GameObject("Panel", typeof(RectTransform)));
         panel.transform.SetParent(root.transform, false);
         panel.AddComponent<Image>().color = new Color(0f, 0f, 0f, 0.85f);
-        Label("Label", panel.transform, "END OF DEMO", 96, Accent, new Vector2(0.5f, 0.62f), new Vector2(1400f, 140f));
+        Label("Label", panel.transform, "VICTORY", 120, Gold, new Vector2(0.5f, 0.62f), new Vector2(1400f, 160f));
         GameObject buttons = ButtonColumn("Buttons", panel.transform, new Vector2(0.5f, 0.36f));
         screen.panel = panel;
         screen.mainMenuButton = MakeButton(buttons.transform, "Return to Main Menu");
         screen.quitButton = MakeButton(buttons.transform, "Quit");
 
-        PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "EndOfDemoScreen.prefab");
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "VictoryScreen.prefab");
+        Object.DestroyImmediate(root);
+    }
+
+    // sits below the interact prompt
+    static void BuildBossHealthBar()
+    {
+        GameObject root = new GameObject("BossHealthBar", typeof(RectTransform));
+        RectTransform rt = root.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 0f);
+        rt.anchoredPosition = new Vector2(0f, 36f);
+        rt.sizeDelta = new Vector2(900f, 56f);
+        BossHealthBar bar = root.AddComponent<BossHealthBar>();
+
+        GameObject content = Stretch(new GameObject("Content", typeof(RectTransform)));
+        content.transform.SetParent(root.transform, false);
+        bar.root = content;
+        bar.nameLabel = Label("Name", content.transform, bar.bossName, 30, Color.white, new Vector2(0.5f, 1f), new Vector2(900f, 36f));
+        bar.nameLabel.rectTransform.pivot = new Vector2(0.5f, 1f);
+        bar.nameLabel.alignment = TextAlignmentOptions.BottomLeft;
+
+        GameObject back = new GameObject("Bar", typeof(RectTransform));
+        back.transform.SetParent(content.transform, false);
+        RectTransform backRt = back.GetComponent<RectTransform>();
+        backRt.anchorMin = new Vector2(0f, 0f);
+        backRt.anchorMax = new Vector2(1f, 0f);
+        backRt.pivot = new Vector2(0.5f, 0f);
+        backRt.sizeDelta = new Vector2(0f, 18f);
+        back.AddComponent<Image>().color = PanelColor;
+
+        GameObject fill = Stretch(new GameObject("Fill", typeof(RectTransform)));
+        fill.transform.SetParent(back.transform, false);
+        fill.GetComponent<RectTransform>().pivot = new Vector2(0f, 0.5f);
+        fill.AddComponent<Image>().color = Accent;
+        bar.healthFill = fill.GetComponent<RectTransform>();
+
+        PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + "BossHealthBar.prefab");
         Object.DestroyImmediate(root);
     }
 

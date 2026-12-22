@@ -3,8 +3,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// "END OF DEMO", shown by ArenaEntry until the boss exists. Gameplay stays paused while it's up.
-public class EndOfDemoScreen : MonoBehaviour
+// Shown by BossFight after the boss falls; keeps the game paused.
+public class VictoryScreen : MonoBehaviour
 {
     public GamePause gamePause;
     public GameObject panel;
@@ -28,7 +28,7 @@ public class EndOfDemoScreen : MonoBehaviour
         gamePause.SetPaused(true);
         panel.SetActive(true);
         EventSystem.current.SetSelectedGameObject(mainMenuButton.gameObject);
-        Debug.Log("[Menu] end of demo");
+        Debug.Log("[Menu] victory");
     }
 
     void Update()

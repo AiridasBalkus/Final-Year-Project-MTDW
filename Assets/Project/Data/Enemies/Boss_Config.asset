@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 632e2395d4094514082df5204caa038b, type: 3}
+  m_Name: Boss_Config
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyConfig
+  detectionRange: 10
+  viewAngle: 60
+  alertTime: 0.6
+  loseTrackRange: 18
+  leashDistance: 20
+  provokedLeashGrace: 5
+  reaggroMargin: 5
+  lineOfSightMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  eyeHeight: 1.6
+  targetHeight: 1
+  walkSpeedMin: 1.1
+  walkSpeedMax: 1.25
+  runSpeedMin: 2.8
+  runSpeedMax: 3.1
+  acceleration: 6
+  turnSpeed: 180
+  patrolWaitTime: 2
+  arriveDistance: 0.5
+  attacks:
+  - attack: {fileID: 11400000, guid: d697c6e741b6ce84489a2983c56d5895, type: 2}
+    weight: 3
+    cooldown: 2
+    animatorId: 0
+  - attack: {fileID: 11400000, guid: e4cc9267c7bdd7748803be827bae2a18, type: 2}
+    weight: 1
+    cooldown: 6
+    animatorId: 1
+  - attack: {fileID: 11400000, guid: 52eaf604db3635b46942f61534047881, type: 2}
+    weight: 2
+    cooldown: 4
+    animatorId: 2
+  combatRangeMargin: 1
+  preferredDistance: 3
+  minDistance: 2.2
+  reachBuffer: 0.4
+  repositionTimeMin: 0.6
+  repositionTimeMax: 1.4
+  recoverTime: 1.2
+  staggerTime: 1.5
+  retaliateHits: 3
+  retaliateWindow: 2.5
+  retaliateAttack: 2
+  phaseThreshold: 0.5
+  phase2Attacks:
+  - attack: {fileID: 11400000, guid: d697c6e741b6ce84489a2983c56d5895, type: 2}
+    weight: 3
+    cooldown: 1.5
+    animatorId: 0
+  - attack: {fileID: 11400000, guid: e4cc9267c7bdd7748803be827bae2a18, type: 2}
+    weight: 1
+    cooldown: 5
+    animatorId: 1
+  - attack: {fileID: 11400000, guid: 52eaf604db3635b46942f61534047881, type: 2}
+    weight: 2
+    cooldown: 3.5
+    animatorId: 2
+  - attack: {fileID: 11400000, guid: 64c9c3b4bb5a91743845ec777da4d684, type: 2}
+    weight: 2
+    cooldown: 6
+    animatorId: 3
+  phase2AttackSpeedMult: 1.15
+  phase2RecoverMult: 0.7
+  phase2MoveSpeedMult: 1.2

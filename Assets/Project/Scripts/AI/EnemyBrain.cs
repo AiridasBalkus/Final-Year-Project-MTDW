@@ -21,6 +21,13 @@ public class EnemyBrain : MonoBehaviour
     public float RunSpeed { get; private set; }
     public string StatePath => machine.Path;
 
+    // boss only, null/1 for regular enemies
+    public BossConfig Boss { get; private set; }
+    public int Phase { get; private set; } = 1;
+    public List<EnemyAttack> Attacks => Phase == 2 ? Boss.phase2Attacks : config.attacks;
+    public float AttackSpeedMult => Phase == 2 ? Boss.phase2AttackSpeedMult : 1f;
+    public float RecoverMult => Phase == 2 ? Boss.phase2RecoverMult : 1f;
+
     public State Idle { get; private set; }
     public State Alert { get; private set; }
     public State Chase { get; private set; }
@@ -28,11 +35,12 @@ public class EnemyBrain : MonoBehaviour
     public EnemyCombatState Combat { get; private set; }
     public State Staggered { get; private set; }
     public State Dead { get; private set; }
+    public BossPhaseTransitionState PhaseTransition { get; private set; } // boss only
 
     readonly StateMachine machine = new StateMachine();
     CombatStats stats;
     PlayerNoise targetNoise;
-    float[] attackReadyAt; // per attack in config.attacks, for cooldowns
+    float[] attackReadyAt; // cooldowns, per attack in Attacks
     float leashIgnoredUntil;
     readonly Queue<float> recentHits = new Queue<float>(); // times of hits taken outside an attack, for retaliation
 
@@ -47,12 +55,15 @@ public class EnemyBrain : MonoBehaviour
         targetNoise = target.GetComponent<PlayerNoise>();
         SpawnPoint = transform.position;
         SpawnRotation = transform.rotation;
-        attackReadyAt = new float[config.attacks.Count];
+        Boss = config as BossConfig;
+        attackReadyAt = new float[Attacks.Count];
 
         // so two enemies of the same type don't move identically
         WalkSpeed = Random.Range(config.walkSpeedMin, config.walkSpeedMax);
         RunSpeed = Random.Range(config.runSpeedMin, config.runSpeedMax);
         Motor.Acceleration = config.acceleration;
+        Motor.LungeTarget = target.transform;
+        Motor.LungeStopDistance = config.minDistance;
         Debug.Log($"[Enemy] {name} speeds walk {WalkSpeed:F2} run {RunSpeed:F2}");
 
         Idle = new EnemyIdleState(this);
@@ -62,6 +73,7 @@ public class EnemyBrain : MonoBehaviour
         Combat = new EnemyCombatState(this);
         Staggered = new EnemyStaggeredState(this);
         Dead = new EnemyDeadState(this);
+        if (Boss != null) PhaseTransition = new BossPhaseTransitionState(this);
     }
 
     void OnEnable()
@@ -103,7 +115,14 @@ public class EnemyBrain : MonoBehaviour
         stats.RestoreAll();
         Stamina.Refill();
         Cue.Off();
-        for (int i = 0; i < attackReadyAt.Length; i++) attackReadyAt[i] = 0f;
+        if (Phase == 2)
+        {
+            // undo EnterPhase2, the rolled base speeds aren't stored separately
+            Phase = 1;
+            WalkSpeed /= Boss.phase2MoveSpeedMult;
+            RunSpeed /= Boss.phase2MoveSpeedMult;
+        }
+        attackReadyAt = new float[Attacks.Count];
         recentHits.Clear();
         leashIgnoredUntil = 0f;
         GetComponent<LockOnTarget>().enabled = true;
@@ -113,8 +132,32 @@ public class EnemyBrain : MonoBehaviour
         machine.Change(Idle);
     }
 
+    // boss: started by BossFight, it never notices the player itself
+    public void Engage()
+    {
+        Debug.Log($"[Enemy] {name} engaged");
+        ChangeState(Alert);
+    }
+
+    public void EnterPhase2()
+    {
+        Phase = 2;
+        WalkSpeed *= Boss.phase2MoveSpeedMult;
+        RunSpeed *= Boss.phase2MoveSpeedMult;
+        attackReadyAt = new float[Attacks.Count];
+        Debug.Log($"[Enemy] {name} phase 2");
+    }
+
     void OnDamaged(int amount)
     {
+        // hits during the roar only do damage; the hit that crosses the threshold starts it
+        if (Boss != null && machine.Current == PhaseTransition) return;
+        if (Boss != null && Phase == 1 && !stats.IsDead && stats.Health <= stats.MaxHealth * Boss.phaseThreshold)
+        {
+            ChangeState(PhaseTransition);
+            return;
+        }
+
         // getting hit from behind still wakes it up
         if (machine.Current == Idle)
         {
@@ -149,7 +192,7 @@ public class EnemyBrain : MonoBehaviour
     // changing state exits Attack, which cancels the swing and its glow
     void OnPoiseDamaged(bool broke)
     {
-        if (!broke || machine.Current == Dead) return;
+        if (!broke || machine.Current == Dead || (Boss != null && machine.Current == PhaseTransition)) return;
 
         if (InAttack && CurrentAttack.hyperArmour)
         {
@@ -162,7 +205,7 @@ public class EnemyBrain : MonoBehaviour
         ChangeState(Staggered);
     }
 
-    AttackData CurrentAttack => config.attacks[Combat.Attack.attackIndex].attack;
+    AttackData CurrentAttack => Attacks[Combat.Attack.attackIndex].attack;
 
     void OnDied()
     {
@@ -173,6 +216,13 @@ public class EnemyBrain : MonoBehaviour
     void OnTargetDied()
     {
         if (machine.Current == Dead || machine.Current == Idle || machine.Current == Return) return;
+        if (Boss != null)
+        {
+            // stands where it is, the respawn resets it
+            Debug.Log($"[Enemy] {name} target died, standing down");
+            ChangeState(Idle);
+            return;
+        }
         Debug.Log($"[Enemy] {name} target died, returning");
         ChangeState(Return);
     }
@@ -191,6 +241,14 @@ public class EnemyBrain : MonoBehaviour
     // player-only cancel point on the shared slash clip, enemies finish at AttackEnd
     public void AttackRecover() { }
 
+    // the roar reuses the player's PowerUp clip and its heal events
+    public void HealApply() { }
+
+    public void HealEnd()
+    {
+        if (Boss != null && machine.Current == PhaseTransition) PhaseTransition.OnEnd();
+    }
+
     bool InAttack => machine.Current == Combat && Combat.Sub.Current == Combat.Attack;
 
     // weighted random pick from attacks that are off cooldown and in reach; -1 if none
@@ -199,15 +257,15 @@ public class EnemyBrain : MonoBehaviour
         if (!Stamina.CanAct) return -1;
 
         float total = 0f;
-        for (int i = 0; i < config.attacks.Count; i++)
-            if (CanUse(i)) total += config.attacks[i].weight;
+        for (int i = 0; i < Attacks.Count; i++)
+            if (CanUse(i)) total += Attacks[i].weight;
         if (total <= 0f) return -1;
 
         float roll = Random.value * total;
-        for (int i = 0; i < config.attacks.Count; i++)
+        for (int i = 0; i < Attacks.Count; i++)
         {
             if (!CanUse(i)) continue;
-            roll -= config.attacks[i].weight;
+            roll -= Attacks[i].weight;
             if (roll <= 0f) return i;
         }
         return -1;
@@ -215,12 +273,12 @@ public class EnemyBrain : MonoBehaviour
 
     bool CanUse(int i)
     {
-        return Time.time >= attackReadyAt[i] && DistanceToTarget <= config.attacks[i].attack.range - config.reachBuffer;
+        return Time.time >= attackReadyAt[i] && DistanceToTarget <= Attacks[i].attack.range - config.reachBuffer;
     }
 
     public void StartCooldown(int i)
     {
-        attackReadyAt[i] = Time.time + config.attacks[i].cooldown;
+        attackReadyAt[i] = Time.time + Attacks[i].cooldown;
     }
 
     public Vector3 ToTarget
@@ -245,12 +303,20 @@ public class EnemyBrain : MonoBehaviour
         }
     }
 
-    public float CombatRange => config.MaxAttackRange + config.combatRangeMargin;
+    public float CombatRange
+    {
+        get
+        {
+            float range = 0f;
+            foreach (EnemyAttack a in Attacks) range = Mathf.Max(range, a.attack.range);
+            return range + config.combatRangeMargin;
+        }
+    }
 
     // sight, or hearing inside the player's noise radius
     public bool NoticesTarget()
     {
-        if (target.IsDead) return false;
+        if (target.IsDead || Boss != null) return false;
         if (CanSeeTarget()) return true;
         if (DistanceToTarget > targetNoise.Radius) return false;
         Debug.Log($"[Enemy] {name} heard the player ({DistanceToTarget:F1} m)");
@@ -269,7 +335,7 @@ public class EnemyBrain : MonoBehaviour
         return hit.transform.IsChildOf(target.transform);
     }
 
-    public bool ShouldGiveUp =>
+    public bool ShouldGiveUp => Boss == null && (
         DistanceToTarget > config.loseTrackRange ||
-        (Time.time >= leashIgnoredUntil && DistanceFromSpawn > config.leashDistance);
+        (Time.time >= leashIgnoredUntil && DistanceFromSpawn > config.leashDistance));
 }

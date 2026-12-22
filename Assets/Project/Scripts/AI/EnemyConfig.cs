@@ -53,15 +53,4 @@ public class EnemyConfig : ScriptableObject
     public int retaliateHits = 0; // 0 = off
     public float retaliateWindow = 2.5f; // seconds
     public int retaliateAttack = 0;      // index into attacks, ignores its range and cooldown
-
-    public float MaxAttackRange
-    {
-        get
-        {
-            float range = 0f;
-            foreach (EnemyAttack a in attacks)
-                range = Mathf.Max(range, a.attack.range);
-            return range;
-        }
-    }
 }

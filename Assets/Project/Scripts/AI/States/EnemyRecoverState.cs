@@ -16,7 +16,7 @@ public class EnemyRecoverState : State
     public override void Enter()
     {
         // scales with the swing's speed like the rest of the attack
-        doneAt = Time.time + brain.config.recoverTime / combat.Attack.Speed;
+        doneAt = Time.time + brain.config.recoverTime * brain.RecoverMult / combat.Attack.Speed;
     }
 
     public override void Tick()

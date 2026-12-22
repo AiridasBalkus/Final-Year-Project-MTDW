@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// Wind-up (glow, still turning to track) until AttackHit, then committed until AttackEnd.
-// The swing speed is rolled per attack, its events, glow and Recover all scale with it.
+// Wind-up (glow, tracking) until AttackHit, then committed until AttackEnd; all scaled by the rolled Speed.
 public class EnemyAttackState : State
 {
     public int attackIndex; // set by Reposition before entering
@@ -23,14 +22,14 @@ public class EnemyAttackState : State
 
     public override void Enter()
     {
-        EnemyAttack attack = brain.config.attacks[attackIndex];
+        EnemyAttack attack = brain.Attacks[attackIndex];
         brain.StartCooldown(attackIndex);
         brain.Resolver.BeginSwing(attack.attack);
         brain.Stamina.Spend(attack.attack.staminaCost);
         brain.Stamina.RegenPaused = true;
         brain.Motor.BeginAction(attack.attack.lungeScale, attack.attack);
 
-        Speed = attack.attack.RollSpeed();
+        Speed = attack.attack.RollSpeed() * brain.AttackSpeedMult; // boss phase 2 is faster
         brain.Animator.SetFloat(AttackSpeedHash, Speed);
         brain.Animator.SetInteger(AttackIdHash, attack.animatorId);
         brain.Animator.SetTrigger(AttackHash);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -12,6 +13,8 @@ public class GameLoop : MonoBehaviour
     public float deathScreenTime = 3f; // seconds from death to respawn
 
     public Checkpoint LastCheckpoint { get; private set; }
+
+    public event Action Respawned; // also on the pause menu's restart
 
     PlayerCombatFSM playerFsm;
     PlayerLocomotion playerLocomotion;
@@ -85,6 +88,7 @@ public class GameLoop : MonoBehaviour
         playerFsm.Respawn();
         deathScreen.Hide();
         Debug.Log($"[Level] respawned at {(LastCheckpoint != null ? LastCheckpoint.name : "start")}");
+        Respawned?.Invoke();
     }
 
     void RefillPlayer()
@@ -98,8 +102,9 @@ public class GameLoop : MonoBehaviour
     {
         // a dead target coming back would otherwise keep the old lock
         lockOn.Unlock();
-        // the test scripts switch some enemies off
+        // tests switch some enemies off; a beaten boss stays dead
         foreach (EnemyBrain enemy in enemies)
-            if (enemy.gameObject.activeInHierarchy) enemy.ResetToSpawn();
+            if (enemy.gameObject.activeInHierarchy && !(enemy.Boss != null && enemy.GetComponent<CombatStats>().IsDead))
+                enemy.ResetToSpawn();
     }
 }

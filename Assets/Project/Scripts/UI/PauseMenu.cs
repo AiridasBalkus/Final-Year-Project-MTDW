@@ -4,13 +4,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Esc / gamepad Start pauses and resumes. Can't open over the death or end-of-demo screen.
+// Esc / gamepad Start pauses and resumes. Can't open over the death or victory screen.
 public class PauseMenu : MonoBehaviour
 {
     public GamePause gamePause;
     public GameLoop gameLoop;
     public DeathScreen deathScreen;
-    public EndOfDemoScreen endOfDemo;
+    public VictoryScreen victory;
     public ControlsPanel controlsPanel;
     public GameObject panel; // the buttons
     public Button resumeButton;
@@ -61,7 +61,7 @@ public class PauseMenu : MonoBehaviour
         else Open();
     }
 
-    public bool CanOpen => !deathScreen.Visible && !endOfDemo.Visible;
+    public bool CanOpen => !deathScreen.Visible && !victory.Visible;
 
     public void Open()
     {
