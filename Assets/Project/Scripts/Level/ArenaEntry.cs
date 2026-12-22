@@ -1,21 +1,17 @@
 using UnityEngine;
 
-// Box just inside the boss arena: walking in shows the end-of-demo screen (placeholder until the boss exists).
-// A position check rather than a physics trigger, so it fires the same frame the player is inside.
+// Starts the boss fight when the player is inside this box (position check, not a trigger).
 public class ArenaEntry : MonoBehaviour
 {
     public Transform player;
-    public EndOfDemoScreen endOfDemo;
+    public BossFight fight;
     public Vector3 size = new Vector3(24f, 4f, 4f); // metres, centred on this transform
-
-    bool triggered;
 
     void Update()
     {
-        if (triggered || !Contains(player.position)) return;
-        triggered = true;
+        if (!fight.CanStart || !Contains(player.position)) return;
         Debug.Log("[Level] entered the boss arena");
-        endOfDemo.Show();
+        fight.Begin();
     }
 
     bool Contains(Vector3 point)

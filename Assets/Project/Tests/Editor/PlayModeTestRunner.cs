@@ -4,9 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Menu items for the scripted Play-mode tests. Each test runs in a fresh play session,
-// in its own scene (opened before entering play mode).
-// The queue lives in SessionState because entering play mode reloads scripts.
+// Test menu items; the queue is in SessionState because entering play mode reloads scripts.
 [InitializeOnLoad]
 public static class PlayModeTestRunner
 {
@@ -21,7 +19,7 @@ public static class PlayModeTestRunner
     }
 
     [MenuItem(Menu + "Run All", priority = 0)]
-    static void RunAll() => Queue("PlayerLocomotion", "CombatRegression", "BlockHeal", "EnemyPerceptionLeash", "EnemyCombatDodge", "EnemyStaggerDeath", "EnemyB", "CheckpointRespawn", "MenuFlow");
+    static void RunAll() => Queue("PlayerLocomotion", "CombatRegression", "BlockHeal", "EnemyPerceptionLeash", "EnemyCombatDodge", "EnemyStaggerDeath", "EnemyB", "CheckpointRespawn", "Boss", "MenuFlow");
 
     [MenuItem(Menu + "Player Locomotion", priority = 19)]
     static void RunLocomotion() => Queue("PlayerLocomotion");
@@ -47,6 +45,9 @@ public static class PlayModeTestRunner
     [MenuItem(Menu + "Checkpoint and Respawn", priority = 25)]
     static void RunCheckpoint() => Queue("CheckpointRespawn");
 
+    [MenuItem(Menu + "Boss", priority = 26)]
+    static void RunBoss() => Queue("Boss");
+
     [MenuItem(Menu + "Menu Flow", priority = 26)]
     static void RunMenuFlow() => Queue("MenuFlow");
 
@@ -69,12 +70,13 @@ public static class PlayModeTestRunner
             case "EnemyStaggerDeath": return new EnemyStaggerDeathTest();
             case "EnemyB": return new EnemyBTest();
             case "CheckpointRespawn": return new CheckpointRespawnTest();
+            case "Boss": return new BossTest();
             case "MenuFlow": return new MenuFlowTest();
         }
         return null;
     }
 
-    static string SceneFor(string name) => name == "EnemyB" || name == "CheckpointRespawn" || name == "MenuFlow" ? Area01 : Playground;
+    static string SceneFor(string name) => name == "EnemyB" || name == "CheckpointRespawn" || name == "Boss" || name == "MenuFlow" ? Area01 : Playground;
 
     static void Queue(params string[] names)
     {

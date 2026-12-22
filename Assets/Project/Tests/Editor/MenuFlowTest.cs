@@ -4,21 +4,15 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
-// Pause menu and end-of-demo screen in Area01, driven through a virtual gamepad so the real input path is used.
-// 1. Start pauses: timeScale 0, cursor free, Resume selected
-// 2. while paused, attack/dodge/block/heal and both sticks do nothing (no state change, no movement, no camera turn)
-// 3. A on Resume unpauses: timeScale 1, cursor locked, nothing leaks through, the camera turns again
-// 4. Restart from Checkpoint after resting: respawn at the checkpoint, refilled, a killed enemy back at spawn
-// 5. Start does nothing during the death screen
-// 6. walking into the boss arena shows END OF DEMO, pauses gameplay, and Start can't open the pause menu over it
-// Timing uses real time, Time.time stops while paused. Play mode only: Enemy B and the hall enemies are switched off.
+// Pause, restart, death and VICTORY screens via a virtual gamepad (parts listed in the README).
 public class MenuFlowTest : PlayModeTest
 {
     public override string Name => "MenuFlow";
 
     Gamepad pad;
     PauseMenu menu;
-    EndOfDemoScreen endOfDemo;
+    VictoryScreen victory;
+    BossFight fight;
     GameLoop gameLoop;
     GamePause gamePause;
     DeathScreen deathScreen;
@@ -34,12 +28,13 @@ public class MenuFlowTest : PlayModeTest
     Vector3 heldPosition;
     float heldOrbit;
 
-    float Clock => Time.realtimeSinceStartup;
+    float Clock => Time.realtimeSinceStartup; // Time.time stops while paused
 
     protected override void Setup()
     {
         menu = Object.FindAnyObjectByType<PauseMenu>();
-        endOfDemo = Object.FindAnyObjectByType<EndOfDemoScreen>();
+        victory = Object.FindAnyObjectByType<VictoryScreen>();
+        fight = Object.FindAnyObjectByType<BossFight>();
         gameLoop = Object.FindAnyObjectByType<GameLoop>();
         gamePause = Object.FindAnyObjectByType<GamePause>();
         deathScreen = Object.FindAnyObjectByType<DeathScreen>();
@@ -203,24 +198,36 @@ public class MenuFlowTest : PlayModeTest
                 if (!acted)
                 {
                     acted = true;
-                    Check("end-of-demo screen hidden before the arena", !endOfDemo.Visible && !endOfDemo.panel.activeSelf);
+                    Check("victory screen hidden before the arena", !victory.Visible && !victory.panel.activeSelf);
                     Teleport(new Vector3(0f, 0f, 75f), Vector3.forward);
                     break;
                 }
                 if (t < 0.6f) break;
-                Check($"END OF DEMO shown (visible {endOfDemo.Visible})", endOfDemo.Visible && endOfDemo.panel.activeSelf);
+                if (fight.Active)
+                {
+                    fight.boss.GetComponent<CombatStats>().TakeDamage(99999);
+                    break;
+                }
+                if (!fight.Won) { Check("entering the arena starts the boss fight", false); return true; }
+                if (t < 1.4f)
+                {
+                    if (victory.Visible) { Check("VICTORY waits for the boss's fall", false); return true; }
+                    break;
+                }
+                if (!victory.Visible && t < 4f) break;
+                Check($"VICTORY shown after the boss dies (visible {victory.Visible})", victory.Visible && victory.panel.activeSelf);
                 Check($"gameplay paused (timeScale {Time.timeScale}, input {input.enabled}, look {gamePause.lookInput.enabled})",
                     Time.timeScale == 0f && !input.enabled && !gamePause.lookInput.enabled);
                 Check($"cursor free ({Cursor.lockState}), Return to Main Menu selected ({Selected})",
                     Cursor.lockState == CursorLockMode.None && Cursor.visible && Selected == "ReturntoMainMenu");
                 Press(Button(GamepadButton.Start));
-                Next(61, "6b. Start does nothing on END OF DEMO");
+                Next(61, "6b. Start does nothing on VICTORY");
                 break;
 
             case 61:
                 if (t < 0.3f) break;
                 ReleaseAll();
-                Check($"pause refused over END OF DEMO (open {menu.IsOpen}, end {endOfDemo.Visible})", !menu.IsOpen && !menu.panel.activeSelf && endOfDemo.Visible);
+                Check($"pause refused over VICTORY (open {menu.IsOpen}, victory {victory.Visible})", !menu.IsOpen && !menu.panel.activeSelf && victory.Visible);
                 return true;
         }
         return false;

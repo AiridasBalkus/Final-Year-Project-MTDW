@@ -1,8 +1,7 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-// Moves the enemy by code at the speeds its states ask for. The agent only plans the path and keeps
-// it on the NavMesh (its own speed settings aren't used). Attacks and death use the clip's root motion.
+// Code-driven movement; the NavMeshAgent only plans paths, actions use the clip's root motion.
 [RequireComponent(typeof(Animator), typeof(NavMeshAgent))]
 public class EnemyMotor : MonoBehaviour
 {
@@ -11,6 +10,8 @@ public class EnemyMotor : MonoBehaviour
 
     public float Acceleration { get; set; } = 10f; // m/s², the brain sets it from its config
     public Vector3 Velocity => actualVelocity;     // horizontal, m/s, what it really moved
+    public Transform LungeTarget { get; set; }     // code lunge stops LungeStopDistance short of it
+    public float LungeStopDistance { get; set; }
 
     static readonly int MoveXHash = Animator.StringToHash("MoveX");
     static readonly int MoveYHash = Animator.StringToHash("MoveY");
@@ -112,13 +113,22 @@ public class EnemyMotor : MonoBehaviour
         animator.SetFloat(LocoSpeedMultHash, speedMult);
     }
 
+    // caps the step so a long lunge (boss leap) lands in front of the target
+    float LimitLunge(float step)
+    {
+        if (step <= 0f || LungeTarget == null) return step;
+        Vector3 to = LungeTarget.position - transform.position;
+        to.y = 0f;
+        return Mathf.Min(step, Mathf.Max(0f, to.magnitude - LungeStopDistance));
+    }
+
     void OnAnimatorMove()
     {
         Vector3 delta;
         if (inAction)
         {
             float forward = Vector3.Dot(animator.deltaPosition, transform.forward); // along facing, no sideways drift
-            delta = transform.forward * (forward * actionScale + lunge.Step(animator));
+            delta = transform.forward * (forward * actionScale + LimitLunge(lunge.Step(animator)));
         }
         else
         {
