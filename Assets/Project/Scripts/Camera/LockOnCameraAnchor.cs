@@ -18,15 +18,13 @@ public class LockOnCameraAnchor : MonoBehaviour
         if (target == null)
         {
             // copy the camera while unlocked so locking on swings from the current view
-            Vector3 camForward = viewCamera.transform.forward;
-            camForward.y = 0f;
+            Vector3 camForward = viewCamera.transform.forward.Flat();
             if (camForward.sqrMagnitude > 0.0001f)
                 transform.rotation = Quaternion.LookRotation(camForward);
             return;
         }
 
-        Vector3 toTarget = target.position - followPoint.position;
-        toTarget.y = 0f;
+        Vector3 toTarget = (target.position - followPoint.position).Flat();
         if (toTarget.sqrMagnitude < 0.0001f) return;
 
         float t = 1f - Mathf.Exp(-rotationSharpness * Time.deltaTime); // framerate independent smoothing

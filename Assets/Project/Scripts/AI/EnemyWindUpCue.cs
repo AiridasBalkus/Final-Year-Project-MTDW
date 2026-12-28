@@ -1,11 +1,15 @@
 using UnityEngine;
 
-// Greybox telegraph: body and weapon glow during an attack's wind-up.
+// Telegraph: body and weapon glow during an attack's wind-up, with a sound as it starts.
 public class EnemyWindUpCue : MonoBehaviour
 {
     public Renderer[] renderers; // materials need emission enabled
     [ColorUsage(false, true)] public Color glowColor = new Color(4f, 1.5f, 0f);
     public float rampTime = 0.3f; // at attack speed 1
+    public AudioSource source;
+    public AudioClip sound;
+    public float pitch = 1f;
+    public float volume = 0.5f;
 
     static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
@@ -25,6 +29,8 @@ public class EnemyWindUpCue : MonoBehaviour
     {
         onAt = Time.time;
         ramp = rampTime / attackSpeed;
+        source.pitch = pitch * attackSpeed;
+        source.PlayOneShot(sound, volume);
     }
 
     public void Off()

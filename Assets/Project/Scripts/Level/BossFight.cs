@@ -39,7 +39,7 @@ public class BossFight : MonoBehaviour
         if (!CanStart) return;
         Active = true;
         Debug.Log("[Level] boss fight started");
-        door.Close();
+        door.CloseAndLock();
         healthBar.Show();
         boss.Engage();
     }

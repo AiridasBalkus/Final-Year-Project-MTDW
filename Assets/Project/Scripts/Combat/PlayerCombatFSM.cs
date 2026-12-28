@@ -175,55 +175,65 @@ public class PlayerCombatFSM : MonoBehaviour
         if (State == CombatState.Healing && !healApplied) Log("heal interrupted before HealApply, charge lost");
         State = next;
 
+        // back to defaults, then the new state sets up what it needs
         locomotion.MovementEnabled = next == CombatState.Locomotion || next == CombatState.Blocking || next == CombatState.Healing;
         locomotion.WalkOnly = next == CombatState.Blocking || next == CombatState.Healing;
         animator.SetBool(IsBlockingHash, next == CombatState.Blocking);
         animator.SetBool(IsHealingHash, next == CombatState.Healing);
         locomotion.ActionMotionScale = 1f;
-        locomotion.ActionTurnSpeed = next == CombatState.Attacking ? locomotion.config.attackTurnSpeed : 0f;
+        locomotion.ActionTurnSpeed = 0f;
         locomotion.EndLunge();
         stamina.RegenPaused = next == CombatState.Attacking || next == CombatState.Dodging || next == CombatState.Healing;
         stamina.RegenMultiplier = next == CombatState.Blocking ? guard.regenMultiplier : 1f;
         guard.Active = next == CombatState.Blocking;
         stats.Invincible = false; // the window only opens through IFrameStart
 
-        if (next == CombatState.Attacking)
+        switch (next)
         {
-            AttackData attack = resolver.attack;
-            float speed = attack.RollSpeed();
-            animator.SetFloat(AttackSpeedHash, speed);
-            locomotion.ActionMotionScale = attack.lungeScale;
-            locomotion.BeginLunge(attack);
-            stamina.Spend(attack.staminaCost);
-            resolver.BeginSwing();
-            SetTrigger(AttackHash);
-            Log($"attack {attack.name} x{speed:F2}");
+            case CombatState.Attacking: StartAttack(); break;
+            case CombatState.Dodging: StartDodge(); break;
+            case CombatState.Healing: StartHeal(); break;
+            case CombatState.HitReact: SetTrigger(HitHash); break;
+            case CombatState.GuardBroken: StartGuardBreak(); break;
         }
-        else if (next == CombatState.Dodging)
-        {
-            // the roll always plays at 1x so the i-frame window never changes
-            locomotion.ActionMotionScale = locomotion.config.dodgeDistanceScale;
-            stamina.Spend(dodgeStaminaCost);
-            locomotion.FaceMoveInput();
-            SetTrigger(DodgeHash);
-        }
-        else if (next == CombatState.HitReact)
-        {
-            SetTrigger(HitHash);
-        }
-        else if (next == CombatState.Healing)
-        {
-            flask.UseCharge();
-            stamina.Spend(flask.staminaCost);
-            healApplied = false;
-            Log($"heal started, {flask.Charges} charges left");
-        }
-        else if (next == CombatState.GuardBroken)
-        {
-            guardBrokenUntil = Time.time + guard.guardBreakTime;
-            animator.SetFloat(GuardBreakSpeedHash, GuardBreakClipLength / guard.guardBreakTime);
-            SetTrigger(GuardBreakHash);
-        }
+    }
+
+    void StartAttack()
+    {
+        AttackData attack = resolver.attack;
+        float speed = attack.RollSpeed();
+        animator.SetFloat(AttackSpeedHash, speed);
+        locomotion.ActionMotionScale = attack.lungeScale;
+        locomotion.ActionTurnSpeed = locomotion.config.attackTurnSpeed;
+        locomotion.BeginLunge(attack);
+        stamina.Spend(attack.staminaCost);
+        resolver.BeginSwing();
+        SetTrigger(AttackHash);
+        Log($"attack {attack.name} x{speed:F2}");
+    }
+
+    void StartDodge()
+    {
+        // the roll always plays at 1x so the i-frame window never changes
+        locomotion.ActionMotionScale = locomotion.config.dodgeDistanceScale;
+        stamina.Spend(dodgeStaminaCost);
+        locomotion.FaceMoveInput();
+        SetTrigger(DodgeHash);
+    }
+
+    void StartHeal()
+    {
+        flask.UseCharge();
+        stamina.Spend(flask.staminaCost);
+        healApplied = false;
+        Log($"heal started, {flask.Charges} charges left");
+    }
+
+    void StartGuardBreak()
+    {
+        guardBrokenUntil = Time.time + guard.guardBreakTime;
+        animator.SetFloat(GuardBreakSpeedHash, GuardBreakClipLength / guard.guardBreakTime);
+        SetTrigger(GuardBreakHash);
     }
 
     void SetTrigger(int hash)
@@ -307,17 +317,13 @@ public class PlayerCombatFSM : MonoBehaviour
         if (State != CombatState.Attacking) return;
         locomotion.ActionTurnSpeed = 0f; // committed from the hit on
 
-        if (lockOn.Current == null)
-        {
-            Debug.Log("[Hit] no lock-on target");
-            return;
-        }
-
-        if (lockOn.Current.TryGetComponent(out CombatStats target))
-            resolver.Resolve(target);
+        // the lock-on target, or the nearest enemy in reach when free
+        CombatStats target = lockOn.Current != null ? lockOn.Current.GetComponent<CombatStats>() : resolver.NearestInReach();
+        if (target == null) Debug.Log("[Hit] no target in reach");
+        else resolver.Resolve(target);
     }
 
-    // i-frame window, placed on Dodge_Roll
+    // i-frame window, placed on the Sprint_to_roll clip
     public void IFrameStart()
     {
         if (State != CombatState.Dodging) return;

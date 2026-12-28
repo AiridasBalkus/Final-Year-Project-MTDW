@@ -19,7 +19,7 @@ public static class PlayModeTestRunner
     }
 
     [MenuItem(Menu + "Run All", priority = 0)]
-    static void RunAll() => Queue("PlayerLocomotion", "CombatRegression", "BlockHeal", "EnemyPerceptionLeash", "EnemyCombatDodge", "EnemyStaggerDeath", "EnemyB", "CheckpointRespawn", "Boss", "MenuFlow");
+    static void RunAll() => Queue("PlayerLocomotion", "CombatRegression", "BlockHeal", "EnemyPerceptionLeash", "EnemyCombatDodge", "EnemyStaggerDeath", "EnemyB", "GroupFight", "CheckpointRespawn", "Boss", "MenuFlow");
 
     [MenuItem(Menu + "Player Locomotion", priority = 19)]
     static void RunLocomotion() => Queue("PlayerLocomotion");
@@ -41,6 +41,9 @@ public static class PlayModeTestRunner
 
     [MenuItem(Menu + "Enemy B", priority = 24)]
     static void RunEnemyB() => Queue("EnemyB");
+
+    [MenuItem(Menu + "Group Fight", priority = 24)]
+    static void RunGroupFight() => Queue("GroupFight");
 
     [MenuItem(Menu + "Checkpoint and Respawn", priority = 25)]
     static void RunCheckpoint() => Queue("CheckpointRespawn");
@@ -69,6 +72,7 @@ public static class PlayModeTestRunner
             case "EnemyCombatDodge": return new EnemyCombatDodgeTest();
             case "EnemyStaggerDeath": return new EnemyStaggerDeathTest();
             case "EnemyB": return new EnemyBTest();
+            case "GroupFight": return new GroupFightTest();
             case "CheckpointRespawn": return new CheckpointRespawnTest();
             case "Boss": return new BossTest();
             case "MenuFlow": return new MenuFlowTest();
@@ -76,7 +80,7 @@ public static class PlayModeTestRunner
         return null;
     }
 
-    static string SceneFor(string name) => name == "EnemyB" || name == "CheckpointRespawn" || name == "Boss" || name == "MenuFlow" ? Area01 : Playground;
+    static string SceneFor(string name) => name == "EnemyB" || name == "GroupFight" || name == "CheckpointRespawn" || name == "Boss" || name == "MenuFlow" ? Area01 : Playground;
 
     static void Queue(params string[] names)
     {

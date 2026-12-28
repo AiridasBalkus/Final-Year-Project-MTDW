@@ -52,9 +52,10 @@ MonoBehaviour:
   repositionTimeMin: 0.6
   repositionTimeMax: 1.4
   recoverTime: 1.2
+  groupAttackGap: 0.5
   staggerTime: 1.5
   retaliateHits: 3
-  retaliateWindow: 2.5
+  retaliateWindow: 1.8
   retaliateAttack: 2
   phaseThreshold: 0.5
   phase2Attacks:

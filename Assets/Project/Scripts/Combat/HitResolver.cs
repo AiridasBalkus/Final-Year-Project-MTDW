@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public enum HitResult { Hit, HitPoiseBroken, Dodged, Blocked, GuardBroken, OutOfReach, AlreadyResolved }
 
@@ -13,6 +15,9 @@ public class HitResolver : MonoBehaviour
     public float strengthScaling = 0.03f; // k in the damage formula
     public float damageVariance = 0.1f;   // 0.1 = random 0.9–1.1
     public float critMultiplier = 1.5f;
+
+    // any hit or block, by anyone: attacker, target, result. For sound and effects
+    public static event Action<HitResolver, CombatStats, HitResult> Landed;
 
     CombatStats stats;
     bool hitResolved;
@@ -35,18 +40,36 @@ public class HitResolver : MonoBehaviour
         BeginSwing();
     }
 
+    bool InReach(CombatStats target, out float dist, out float angle)
+    {
+        Vector3 toTarget = (target.transform.position - transform.position).Flat();
+        dist = toTarget.magnitude;
+        angle = Vector3.Angle(transform.forward, toTarget);
+        return dist <= attack.range && angle <= attack.halfAngle;
+    }
+
+    // for a swing without a lock-on; dead enemies switch their LockOnTarget off, so they're never picked
+    public CombatStats NearestInReach()
+    {
+        CombatStats nearest = null;
+        float best = float.MaxValue;
+        foreach (LockOnTarget candidate in LockOnTarget.all)
+        {
+            if (!candidate.TryGetComponent(out CombatStats target)) continue;
+            if (!InReach(target, out float dist, out _) || dist >= best) continue;
+            best = dist;
+            nearest = target;
+        }
+        return nearest;
+    }
+
     public HitResult Resolve(CombatStats target)
     {
         // one hit per swing
         if (hitResolved) return HitResult.AlreadyResolved;
         hitResolved = true;
 
-        Vector3 toTarget = target.transform.position - transform.position;
-        toTarget.y = 0f;
-        float dist = toTarget.magnitude;
-        float angle = Vector3.Angle(transform.forward, toTarget);
-
-        if (dist > attack.range || angle > attack.halfAngle)
+        if (!InReach(target, out float dist, out float angle))
         {
             Debug.Log($"[Hit] {name}, Target: {target.name}: out of reach ({dist:F1}m, {angle:F0} deg)");
             return HitResult.OutOfReach;
@@ -63,8 +86,7 @@ public class HitResolver : MonoBehaviour
 
         // damage = WeaponBase × AttackMultiplier × (1 + Strength × k) × 100 / (100 + Defence) × Variance × Crit
         // only variance and crit are random, whether the hit lands was decided above
-        float raw = RawDamage(target, true, out float strengthTerm, out float defenceTerm, out float variance, out bool crit);
-        float critTerm = crit ? critMultiplier : 1f;
+        float raw = RawDamage(target, true, out float variance, out bool crit);
         int damage = Mathf.Max(Mathf.RoundToInt(raw), 1);
 
         hitCount++;
@@ -80,17 +102,17 @@ public class HitResolver : MonoBehaviour
 
         Debug.Log($"[Hit] {name}, Target: {target.name}: HIT {damage}{(crit ? " CRIT" : "")}, {target.name} HP {target.Health}/{target.MaxHealth}, {poise}\n" +
             $"[Dmg] base {weapon.weaponBase} × mult {attack.attackMultiplier:F2}" +
-            $" × str (1 + {stats.strength} × {strengthScaling}) = {strengthTerm:F4}" +
-            $" × def 100/(100 + {target.defence}) = {defenceTerm:F4}" +
-            $" × var {variance:F4} × crit {critTerm:F2} = {raw:F3} → {damage}" +
+            $" × str (1 + {stats.strength} × {strengthScaling}) = {StrengthTerm:F4}" +
+            $" × def 100/(100 + {target.defence}) = {DefenceTerm(target):F4}" +
+            $" × var {variance:F4} × crit {(crit ? critMultiplier : 1f):F2} = {raw:F3} → {damage}" +
             $" | crits {critCount}/{hitCount} ({(float)critCount / hitCount:P0}, chance {stats.CritChance:P0})");
-        return broke ? HitResult.HitPoiseBroken : HitResult.Hit;
+        return Report(target, broke ? HitResult.HitPoiseBroken : HitResult.Hit);
     }
 
     // reduced damage, no crit or poise damage, costs blockStaminaCost; below 0 stamina breaks the guard
     HitResult ResolveBlocked(CombatStats target, Guard guard)
     {
-        float raw = RawDamage(target, false, out _, out _, out float variance, out _);
+        float raw = RawDamage(target, false, out float variance, out _);
         int damage = Mathf.Max(Mathf.RoundToInt(raw * (1f - guard.blockReduction)), 1);
 
         Stamina stamina = target.GetComponent<Stamina>();
@@ -104,16 +126,23 @@ public class HitResolver : MonoBehaviour
         Debug.Log($"[Hit] {name}, Target: {target.name}: {(broke ? "GUARD BROKEN" : "BLOCKED")} {damage}" +
             $" ({raw:F1} × {1f - guard.blockReduction:F2}, var {variance:F4}), {target.name} HP {target.Health}/{target.MaxHealth}," +
             $" stamina {staminaBefore:F0} - {attack.blockStaminaCost:F0} → {stamina.Current:F0}");
-        return broke ? HitResult.GuardBroken : HitResult.Blocked;
+        return Report(target, broke ? HitResult.GuardBroken : HitResult.Blocked);
     }
 
-    float RawDamage(CombatStats target, bool canCrit, out float strengthTerm, out float defenceTerm, out float variance, out bool crit)
+    HitResult Report(CombatStats target, HitResult result)
     {
-        strengthTerm = 1f + stats.strength * strengthScaling;
-        defenceTerm = 100f / (100f + target.defence);
+        Landed?.Invoke(this, target, result);
+        return result;
+    }
+
+    float StrengthTerm => 1f + stats.strength * strengthScaling;
+    float DefenceTerm(CombatStats target) => 100f / (100f + target.defence);
+
+    float RawDamage(CombatStats target, bool canCrit, out float variance, out bool crit)
+    {
         variance = Random.Range(1f - damageVariance, 1f + damageVariance);
         crit = canCrit && Random.value < stats.CritChance;
         float critTerm = crit ? critMultiplier : 1f;
-        return weapon.weaponBase * attack.attackMultiplier * strengthTerm * defenceTerm * variance * critTerm;
+        return weapon.weaponBase * attack.attackMultiplier * StrengthTerm * DefenceTerm(target) * variance * critTerm;
     }
 }

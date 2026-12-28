@@ -86,8 +86,7 @@ public class PlayerLocomotion : MonoBehaviour
             if (ActionTurnSpeed > 0f)
             {
                 Vector3 dir = LockOnTarget != null ? LockOnTarget.position - transform.position : CameraRelative(input.Move);
-                dir.y = 0f; // the lock point is at chest height, don't pitch the body
-                RotateTowards(dir, ActionTurnSpeed);
+                RotateTowards(dir.Flat(), ActionTurnSpeed); // the lock point is at chest height, don't pitch the body
             }
             return;
         }
@@ -98,9 +97,7 @@ public class PlayerLocomotion : MonoBehaviour
         if (LockOnTarget != null)
         {
             // strafe clips cover every direction
-            Vector3 toTarget = LockOnTarget.position - transform.position;
-            toTarget.y = 0f;
-            RotateTowards(toTarget, config.lockedTurnSpeed);
+            RotateTowards((LockOnTarget.position - transform.position).Flat(), config.lockedTurnSpeed);
             Vector3 target = moveDir.normalized * Mathf.Min(speed, config.lockedRunSpeed);
             float rate = target.sqrMagnitude > velocity.sqrMagnitude ? config.acceleration : config.deceleration;
             velocity = Vector3.MoveTowards(velocity, target, rate * Time.deltaTime);
@@ -123,8 +120,7 @@ public class PlayerLocomotion : MonoBehaviour
     {
         float dt = Time.deltaTime;
         // what the controller actually did last frame, so walking into a wall doesn't play a run
-        Vector3 actual = controller.velocity;
-        actual.y = 0f;
+        Vector3 actual = controller.velocity.Flat();
         Vector3 local = transform.InverseTransformDirection(actual);
         animator.SetFloat(SpeedHash, actual.magnitude, paramDampTime, dt);
         animator.SetFloat(MoveXHash, local.x, paramDampTime, dt);
@@ -145,7 +141,9 @@ public class PlayerLocomotion : MonoBehaviour
         {
             // along facing only, the roll drifts sideways (backwards is kept for the slash's step back)
             float forward = Vector3.Dot(animator.deltaPosition, transform.forward);
-            delta = transform.forward * (forward * ActionMotionScale + LungeStep());
+            // stops short of the lock-on target, lunging into a close enemy pushes you out of the swing's arc
+            float lungeStep = lunge.Step(animator, transform, LockOnTarget, config.lungeStopDistance);
+            delta = transform.forward * (forward * ActionMotionScale + lungeStep);
         }
 
         if (controller.isGrounded && verticalVelocity < 0f)
@@ -155,16 +153,6 @@ public class PlayerLocomotion : MonoBehaviour
 
         delta.y = verticalVelocity * Time.deltaTime;
         controller.Move(delta);
-    }
-
-    // stops short of the lock-on target, lunging into a close enemy pushes you out of the swing's arc
-    float LungeStep()
-    {
-        float step = lunge.Step(animator);
-        if (LockOnTarget == null) return step;
-        Vector3 toTarget = LockOnTarget.position - transform.position;
-        toTarget.y = 0f;
-        return Mathf.Min(step, Mathf.Max(0f, toTarget.magnitude - config.lungeStopDistance));
     }
 
     public void BeginLunge(AttackData attack) => lunge.Begin(attack);
@@ -180,12 +168,8 @@ public class PlayerLocomotion : MonoBehaviour
 
     Vector3 CameraRelative(Vector2 stick)
     {
-        Vector3 forward = cameraTransform.forward;
-        Vector3 right = cameraTransform.right;
-        forward.y = 0f;
-        right.y = 0f;
-        forward.Normalize();
-        right.Normalize();
+        Vector3 forward = cameraTransform.forward.Flat().normalized;
+        Vector3 right = cameraTransform.right.Flat().normalized;
         return Vector3.ClampMagnitude(forward * stick.y + right * stick.x, 1f);
     }
 

@@ -68,6 +68,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: EnemyB
       objectReference: {fileID: 0}
+    - target: {fileID: 1285275712403381344, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: pitch
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1709956112160226398, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 11568454237120999, guid: 05dea48f89fe32e43986d4e61d866d88, type: 3}
+    - target: {fileID: 1709956112160226398, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 043885819ffd95841aa08c1fbe647d47, type: 2}
     - target: {fileID: 4806572622055594930, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
       propertyPath: m_LocalRotation.x
       value: -0.02290056
@@ -84,6 +96,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 22100000, guid: d8ffe1ac2883a6b4eb9ec6ae5abfc1d0, type: 2}
+    - target: {fileID: 7351513385532544404, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 043885819ffd95841aa08c1fbe647d47, type: 2}
     - target: {fileID: 8103076891574689996, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
       propertyPath: poise
       value: 20
@@ -108,6 +124,14 @@ PrefabInstance:
       propertyPath: poiseResetDelay
       value: 8
       objectReference: {fileID: 0}
+    - target: {fileID: 8562585554688051125, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: pitch
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8565717630171925785, guid: 29a0f3f725db0ce478e924631b20d6a7, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 2373035052228025799, guid: a73e3e256b028c64db245f549bfae891, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

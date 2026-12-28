@@ -1,16 +1,12 @@
 using UnityEngine;
 
 // Final state. Disabling LockOnTarget makes the player's lock-on drop it.
-public class EnemyDeadState : State
+public class EnemyDeadState : EnemyState
 {
     static readonly int DieHash = Animator.StringToHash("Die");
 
-    readonly EnemyBrain brain;
 
-    public EnemyDeadState(EnemyBrain brain) : base("Dead")
-    {
-        this.brain = brain;
-    }
+    public EnemyDeadState(EnemyBrain brain) : base("Dead", brain) { }
 
     public override void Enter()
     {

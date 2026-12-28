@@ -35,7 +35,7 @@ ModelImporter:
       name: Death_Backward
       takeName: mixamo.com
       internalID: -203655887218126122
-      firstFrame: 0
+      firstFrame: 36
       lastFrame: 69
       wrapMode: 0
       orientationOffsetY: 0

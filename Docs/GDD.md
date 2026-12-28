@@ -164,9 +164,9 @@ This game Design Document is the blueprint for Mino The Dark Worlds, a Souls-lik
 
 ***Deliverables:*** Grey-box Demo, playable Demo, GDD, demo video
 
-***File Repository:*** \[GitHub Repo URL\]
+***File Repository:*** https://github.com/AiridasBalkus/Final-Year-Project-MTDW
 
-***Build versus buy approach:*** Mix of both. All gameplay systems (player controller, combat, stats, enemy AI, boss) are built in C#, Character models, animations and audio are all sourced from free asset libraries (e.g. Mixamo). Custom assets will be made in Blender in semester 2 if time allows.
+***Build versus buy approach:*** Mix of both. All gameplay systems (player controller, combat, stats, enemy AI, boss) are built in C#, Character and weapon models are made in Blender, animations and audio are sourced from free asset libraries (e.g. Mixamo). Further custom assets will be made in Blender in semester 2 if time allows.
 
 ## 1.2 Target Platform
 
@@ -178,15 +178,18 @@ This game Design Document is the blueprint for Mino The Dark Worlds, a Souls-lik
 
 | Tool/ Package               | Version          | Licence/Royalty         | Purpose                                |
 |-----------------------------|------------------|-------------------------|----------------------------------------|
-| Unity                       | 6.6              | Free                    | Game Engine                            |
+| Unity                       | 6.6 (6000.6.0f1) | Free                    | Game Engine                            |
 | Visual Studio               | 2026             | Free                    | C# Development                         |
 | Git + GitHub (Git with LFS) | 2.55.0.windows.3 | Free                    | Version Control and repository hosting |
 | Trello                      | \-               | Free Plan               | Sprint board and backlog               |
-| Mixamo (Adobe)              | \-               | Free for commercial use | Character animations and characters    |
-| Blender                     | 5.2.2 LTS        | Free                    | Custom assets - stretch                |
-| AI Navigation               |                  | Unity Package           | NavMesh pathfinding for enemies        |
-| Cinemachine                 |                  | Unity Package           | Camera work                            |
-| Input System                |                  | Unity Package           | Keyboard/mouse                         |
+| Mixamo (Adobe)              | \-               | Free for commercial use | Character animations and skeleton      |
+| Blender                     | 5.3.1            | Free                    | Character and weapon models            |
+| AI Navigation               | 2.0.16           | Unity Package           | NavMesh pathfinding for enemies        |
+| Cinemachine                 | 6.6.0            | Unity Package           | Camera work                            |
+| Input System                | 1.20.1           | Unity Package           | Keyboard/mouse and gamepad             |
+| ProBuilder                  | 6.1.3            | Unity Package           | Grey-box level geometry                |
+| Universal Render Pipeline   | 17.6.0           | Unity Package           | Rendering                              |
+| Unity UI (TextMesh Pro)     | 2.6.0            | Unity Package           | HUD and menus                          |
 
 # 2. Game Overview
 
@@ -194,7 +197,7 @@ This game Design Document is the blueprint for Mino The Dark Worlds, a Souls-lik
 
 ### 2.1.1 High Concept
 
-A Souls-like combat slice of slow, deliberate combat in which every enemy attack is clearly telegraphed, and every player action costs stamina. Hits are resolved by stats and probability rather than physics collisions, while the timing of dodges and blocks remains down to player skill.
+A Souls-like combat slice of slow, deliberate combat in which every enemy attack is clearly telegraphed, and every player action costs stamina. Hits are resolved by range, angle and stats rather than physics collisions, while the timing of dodges and blocks remains down to player skill.
 
 ### 2.1.2 Design Goals
 
@@ -205,6 +208,8 @@ The design is built on three pillars, each expressed as a target player experien
 | Satisfying impact   | Every successful hit produces immediate feedback, hit-stop, camera shake, hit reaction and audio are triggered on the same animation event that resolves the hit. | Questionnaire items on hit impact; GEQ positive affect                 |
 | Fair and readable   | Every enemy attack has a visual and audio wind-up. Randomness affects how much damage a hit deals, never whether a correctly timed dodge or block succeeds.       | Questionnaire items on readability and fairness; GEQ tension/annoyance |
 | Weighted commitment | Attacks, dodges, blocks and heals all cost stamina and have a recovery window. No action is risk-free.                                                            | Questionnaire items on stamina; observed deaths from stamina depletion |
+
+**Current build:** hit-stop, camera shake, sparks and hit audio trigger on every landed or blocked hit. Wind-ups have a visual glow and a sound.
 
 ## 2.2. Feature Set
 
@@ -233,7 +238,7 @@ Players who enjoy challenging action games, in particular players familiar with 
 
 ## 2.5. Game Flow Summary
 
-Main Menu into New Game into tutorial segment into hub checkpoint into combat segments into pre-boss room into boss room into victory screen into credits into Main Menu. On death the death screen is shown, and the player respawns at the last checkpoint with regular enemies reset. The pause menu is available at any time during gameplay.
+Main Menu into New Game into start room into first checkpoint into combat segments into pre-boss room with a second checkpoint into boss room into victory screen into Main Menu. On death the death screen is shown, and the player respawns at the last checkpoint with enemies reset. The pause menu is available at any time during gameplay, except over the death and victory screens.
 
 ## 2.6. Look and Feel
 
@@ -257,17 +262,17 @@ Dark fantasy with heavy, desaturated tones and warm accents. Two reference direc
 
 ## 2.7. Project Scope
 
-| **Item**            | **Quantity**  | **Notes**                                         |
-|---------------------|---------------|---------------------------------------------------|
-| Areas               | 1 + boss room | Tutorial, hub and combat segments within one area |
-| Player characters   | 1             |                                                   |
-| Weapons             | 1             |                                                   |
-| Regular enemy types | 2             | Built on one shared HFSM framework                |
-| Bosses              | 1             | Two phases                                        |
-| NPCs                | 0             |                                                   |
-| Checkpoints         | 1-2           | Hub checkpoint, maybe pre-boss checkpoint         |
-| Player stats        | 5             | Vitality, Endurance, Strength, Precision, Poise   |
-| Stat upgrades       | -             | Stretch - only if time allows                     |
+| **Item**            | **Quantity**  | **Notes**                                          |
+|---------------------|---------------|----------------------------------------------------|
+| Areas               | 1 + boss room | Start, checkpoint and combat rooms within one area |
+| Player characters   | 1             |                                                    |
+| Weapons             | 1             |                                                    |
+| Regular enemy types | 2             | Built on one shared HFSM framework                 |
+| Bosses              | 1             | Two phases                                         |
+| NPCs                | 0             |                                                    |
+| Checkpoints         | 2             | One after the start room, one before the boss room |
+| Player stats        | 5             | Vitality, Endurance, Strength, Precision, Poise    |
+| Stat upgrades       | -             | Stretch - only if time allows                      |
 
 # 3. Unique Selling Points
 
@@ -290,6 +295,8 @@ Dark fantasy with heavy, desaturated tones and warm accents. Two reference direc
 ## 4.2. Mechanics
 
 ### 4.2.1. Physics
+
+Physics is only used for character collision with the level (CharacterController) and for line-of-sight checks (lock-on and enemy sight). Combat uses no colliders, and checkpoints, the boss door and the arena entry use distance or position checks instead of trigger colliders.
 
 ### 4.2.2. Movement
 
@@ -318,7 +325,25 @@ Movement is driven by code. Speeds are set in metres per second in a data asset 
 
 ### 4.2.3. Objects
 
+The player can use an object with Interact when standing close enough to it and in the Locomotion state, so not while attacking, dodging, blocking or healing. A prompt is shown while an object is in range.
+
+| **Object** | **Prompt** | **Range** | **Effect**                                                                                  |
+|------------|------------|-----------|---------------------------------------------------------------------------------------------|
+| Checkpoint | Rest       | 2 m       | Refills health, stamina and heal charges and sets the respawn point. Enemies are not reset. |
+| Boss door  | Open       | 2.5 m     | Slides up and opens the way to the boss room (see 5.2.3).                                   |
+
 ### 4.2.4. Actions
+
+| **Action**   | **Stamina cost**                                                     | **Can start from**          |
+|--------------|----------------------------------------------------------------------|-----------------------------|
+| Attack       | 25                                                                   | Locomotion, Blocking        |
+| Dodge        | 15                                                                   | Locomotion, Blocking        |
+| Block (hold) | None to hold; each blocked hit costs the attack's block stamina cost | Locomotion                  |
+| Heal         | 15 and one charge                                                    | Locomotion                  |
+| Interact     | None                                                                 | Locomotion                  |
+| Sprint       | None                                                                 | Locomotion, without lock-on |
+
+The bindings are listed in 7.2.
 
 ### 4.2.5. Combat
 
@@ -328,26 +353,30 @@ Combat uses no colliders or physics hitboxes. Every outcome is computed by code 
 
 **Hit resolution:** When an attack reaches its impact frame, an AttackHit event asks the attacker's HitResolver to resolve that swing against its target. The checks run in this order:
 
-| **Step** | **Check**                                                                                        | **Result**                           |
-|----------|--------------------------------------------------------------------------------------------------|--------------------------------------|
-| 1        | Has this swing already been resolved? (hitResolved flag, cleared when a swing starts)            | Ignored. A swing can never hit twice |
-| 2        | Is the target within the attack's range and inside its reach (the arc in front of the attacker)? | If not: out of reach, no effect      |
-| 3        | Is the target inside its dodge invincibility window?                                             | Dodged, always, with no random roll. |
-| 4        | Otherwise                                                                                        | Hit: Damage is applied               |
+| **Step** | **Check**                                                                                        | **Result**                                                                         |
+|----------|--------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+| 1        | Has this swing already been resolved? (hitResolved flag, cleared when a swing starts)            | Ignored. A swing can never hit twice                                               |
+| 2        | Is the target within the attack's range and inside its reach (the arc in front of the attacker)? | If not: out of reach, no effect                                                    |
+| 3        | Is the target inside its dodge invincibility window?                                             | Dodged, always, with no random roll.                                               |
+| 4        | Is the target blocking, with the attacker inside its guard arc?                                  | Blocked: reduced damage and a stamina cost. Guard broken if stamina falls below 0. |
+| 5        | Otherwise                                                                                        | Hit: Damage is applied                                                             |
 
 Whether an attack connects is deterministic. Probability only affects how much damage a hit deals, and not whether a correctly timed dodge works, as seen in the [Fair and Readable Pillar](#212-design-goals)
 
-**Player Combat State Machine:** The player's combat system uses a finite state machine with five states. Attacks and dodges can only start from "Locomotion" state, a hit interrupts every state except if the state is HitReact and or Dead, and each reaction returns through the end event on its clip.
+**Player Combat State Machine:** The player's combat system uses a finite state machine with eight states. Attacks and dodges can only start from the "Locomotion" and "Blocking" states, a hit that breaks poise interrupts every state except if the state is HitReact and or Dead, and each reaction returns through the end event on its clip, except GuardBroken, which ends on a timer.
 
-| **State**  | **Entered when**                                      | **Left when**                                                |
-|------------|-------------------------------------------------------|--------------------------------------------------------------|
-| Locomotion | Play starts, or a reaction finishes                   | Attack or Dodge pressed; a hit lands                         |
-| Attacking  | Attack pressed in Locomotion                          | AttackEnd event; a hit lands                                 |
-| Dodging    | Dodge pressed in Locomotion                           | DodgeEnd event; a hit lands outside the invincibility window |
-| HitReact   | A hit lands (from any state except HitReact and Dead) | HitReactEnd event                                            |
-| Dead       | Health reaches 0                                      | Respawn                                                      |
+| **State**   | **Entered when**                                             | **Left when**                                                                 |
+|-------------|--------------------------------------------------------------|-------------------------------------------------------------------------------|
+| Locomotion  | Play starts, or an action or reaction finishes               | Attack, Dodge, Block or Heal pressed; a hit breaks poise                      |
+| Blocking    | Block held in Locomotion                                     | Block released; Attack or Dodge pressed; the guard breaks; a hit breaks poise |
+| Attacking   | Attack pressed in Locomotion or Blocking                     | AttackRecover event; a hit breaks poise                                       |
+| Dodging     | Dodge pressed in Locomotion or Blocking                      | DodgeEnd event; a hit breaks poise outside the invincibility window           |
+| Healing     | Heal pressed in Locomotion with a charge left                | HealEnd event; a hit breaks poise                                             |
+| HitReact    | A hit breaks poise (from any state except HitReact and Dead) | HitReactEnd event                                                             |
+| GuardBroken | A blocked hit takes stamina below 0                          | 1.5 s timer; a hit breaks poise                                               |
+| Dead        | Health reaches 0                                             | Respawn                                                                       |
 
-**Event queue.** Every input and combat event (AttackPressed, DodgePressed, HitReceived and AnimationFinished) is added to one first-in, first-out queue with a timestamp, using C#'s Queue\<T\>. Only the state machine reads the queue and only it sets the Animator's Attack, Dodge and Hit triggers. Each frame the queue is processed once, in order. An event older than 0.3 s is found to be expired and is dropped. An event the current state can handle is processed, which may change the state. Any other event is put back in its original order to wait. Because a single state machine handles one event at a time, two events can never act on the player at once, which removes race conditions such as a hit and an attack setting animation trigger in the same frame.
+**Event queue.** Every input and combat event (AttackPressed, DodgePressed, HealPressed, HitReceived, BlockHit, GuardBreak and AnimationFinished) is added to one first-in, first-out queue with a timestamp, using C#'s Queue\<T\>. Only the state machine reads the queue and only it sets the Animator's Attack, Dodge, Hit, BlockHit and GuardBreak triggers. Each frame the queue is processed once, in order. An event older than 0.5 s is found to be expired and is dropped. An event the current state can handle is processed, which may change the state. Any other event is put back in its original order to wait. Because a single state machine handles one event at a time, two events can never act on the player at once, which removes race conditions such as a hit and an attack setting animation trigger in the same frame.
 
 **Input buffering.** The queue means when an input is pressed at the wrong moment it is not lost. An attack pressed just before the current swing ends waits in the queue and plays straight after it, instead of being ignored or cancelling the swing. A press made too early still expires, so the player cannot queue up a long chain of attacks. Processing strictly from the front of the queue was tried first and deadlocked: a waiting attack press sat at the front and blocked the swing's own AnimationFinished event behind it, so the swing could never end and the press expired. Letting each event be checked in order, with waiting events put back, fixed this.
 
@@ -363,12 +392,16 @@ Whether an attack connects is deterministic. Probability only affects how much d
 
 #### 4.2.5.2. Attacks
 
-Each attack is a data asset (AttackData) holding its range, arc, damage multiplier, stamina cost, poise damage, block stamina cost, lunge and speed range. Balancing is done per move rather than per weapon.
+Each attack is a data asset (AttackData) holding its range, arc, damage multiplier, stamina cost, poise damage, block stamina cost, lunge and speed range. Balancing is done per move rather than per weapon. The damage, timing and stamina calculations are in the balance spreadsheet, [MTDW-Balance.xlsx](MTDW-Balance.xlsx).
 
 | **Attack**              | **Range / arc** | **Multiplier** | **Stamina** | **Poise damage** | **Speed range** |
 |-------------------------|-----------------|----------------|-------------|------------------|-----------------|
-| Player slash            | 2.5 m / +/-60°    | x1.0           | 20          | 10               | 0.95-1.05       |
+| Player slash            | 2.5 m / +/-60°  | x1.0           | 25          | 10               | 1.3-1.4         |
 | Enemy A slash and heavy | see 5.3.2.2     | -              | from config | -                | 0.9-1.1         |
+
+**Targeting.** The player's slash resolves against the lock-on target, or against the nearest enemy inside the attack's range and arc when not locked on. Each swing hits one target.
+
+**Chaining.** The slash lands about 0.47 s after the press and the player can act again after about 0.70 s. An attack or dodge pressed during the swing is buffered and starts at that point.
 
 **Lunge.** Attacks move the same way as the dodge: a clip with forward motion keeps it, scaled by lungeScale. For clips without any motion, a code lunge adds a distance and a curve over part of the swing. The player's slash lunges 0.5 m and stops 1.2 m from the target, so it closes the gap without pushing into the enemy.
 
@@ -382,9 +415,9 @@ Each attack is a data asset (AttackData) holding its range, arc, damage multipli
 
 **Guard break.** If a blocked hit takes stamina below 0, the guard breaks and the player is staggered for 1.5 s, with a red flash (a normal block flashes white).
 
-**Heal.** The player has 3 heal charges, shown as pips on the HUD. A heal costs 15 stamina and restores 40 health at a HealApply animation event about 0.9 s in. The charge is spent when the heal starts, so if a poise break interrupts the heal before HealApply, the charge is lost. The player moves at walk speed while healing, and a heal is refused with no charges or no stamina. Charges will refill at checkpoints.
+**Heal.** The player has 3 heal charges, shown as pips on the HUD. A heal costs 15 stamina and restores 40 health at a HealApply animation event about 0.9 s in. The charge is spent when the heal starts, so if a poise break interrupts the heal before HealApply, the charge is lost. The player moves at walk speed while healing, and a heal is refused with no charges or no stamina. Charges refill at checkpoints and on respawn.
 
-**Stamina.** Attacking, dodging, blocking hits and healing all cost stamina. An action can start with any stamina above 0, so one action can take it negative; at 0 or below, actions are refused. Stamina regenerates at 30 per second, starting 1 second after the current attack or dodge ends; regeneration is paused while an action is in progress.
+**Stamina.** Attacking, dodging, blocking hits and healing all cost stamina. An action can start with any stamina above 0, so one action can take it negative; at 0 or below, actions are refused. Stamina regenerates at 30 per second, starting 0.6 seconds after the current attack or dodge ends; regeneration is paused while an action is in progress.
 
 #### 4.2.5.4. Damage Calculation
 
@@ -399,17 +432,17 @@ Each attack is a data asset (AttackData) holding its range, arc, damage multipli
 | Variance              | Random value between 0.9 and 1.1.                                                           |
 | Crit                  | x1.5 when the crit roll succeeds, otherwise x1. Crit chance comes from Precision.           |
 
-The result is rounded with a minimum of 1. At default stats (Strength 10, Defence 5) the player's slash deals about 25 damage, so the test dummy dies in 4 hits. Every hit logs each term of the formula so the numbers can be checked by hand.
+The result is rounded with a minimum of 1. At default stats (Strength 10, Defence 5) the player's slash deals about 25 damage, so the test dummy usually dies in 4 or 5 hits. Every hit logs each term of the formula so the numbers can be checked by hand.
 
 #### 4.2.5.5. Hit Reactions and Poise
 
-Every character has a hidden poise value: max poise = base + 0.8 x Poise stat, so the player has 8 at default stats. Each hit that lands reduces poise by the attack's poise damage. Only a hit that breaks poise interrupts: the player goes into HitReact (see 4.2.5.1), and an enemy is staggered, which cancels any wind-up in progress. A hit that does not break poise deals damage without interrupting. Poise snaps back to full after 3 seconds without poise damage, and also resets when it breaks. Nothing in poise is random.
+Every character has a hidden poise value: max poise = base + 0.8 x Poise stat, so the player has 8 at default stats. Each hit that lands reduces poise by the attack's poise damage. Only a hit that breaks poise interrupts: the player goes into HitReact (see 4.2.5.1), and an enemy is staggered, which cancels any wind-up in progress. A hit that does not break poise deals damage without interrupting. Poise snaps back to full after 3 seconds without poise damage (8 seconds for Enemy B and the boss), and also resets when it breaks. Nothing in poise is random.
 
-At default stats one enemy hit staggers the player, while Enemy A staggers on the third player slash. Hyper armour for some heavy enemy attacks is planned.
+At default stats one enemy hit staggers the player, while Enemy A staggers on the third player slash. Some heavy enemy attacks have hyper armour: a poise break during the attack does not stagger the enemy, but the damage still applies. Enemy B's heavy and the boss's heavy and leap have it.
 
 #### 4.2.5.6. Death and Respawn
 
-When the player's health reaches 0, the Died event moves the state machine straight to Dead and clears the event queue, so no buffered input plays after death. When an enemy dies, its body falls forward and its lock-on target is disabled, so the player's lock-on drops automatically. Respawning at the last checkpoint with regular enemies reset (see 2.5) is still to be built.
+When the player's health reaches 0, the Died event moves the state machine straight to Dead and clears the event queue, so no buffered input plays after death. When an enemy dies, its body falls (Enemy A backward, Enemy B and the boss forward) and its lock-on target is disabled, so the player's lock-on drops automatically. The death screen is shown for 3 seconds, then the player respawns at the last checkpoint (or the level start) with health, stamina and heal charges refilled. Every enemy is reset to its spawn point, including the boss unless it has been beaten.
 
 ### 4.2.6. Statistics System
 
@@ -433,23 +466,54 @@ Each stat ranges from 10 to 20. The derived values are linear, base + per point 
 
 ### 4.3.1. Screen Flow Chart
 
+| **From**       | **To**                     | **Trigger**             |
+|----------------|----------------------------|-------------------------|
+| Main Menu      | Gameplay                   | New Game                |
+| Main Menu      | Controls panel             | Controls (Back returns) |
+| Main Menu      | Desktop                    | Quit                    |
+| Gameplay       | Pause                      | Esc / Start             |
+| Pause          | Gameplay                   | Resume, or Esc / Start  |
+| Pause          | Gameplay (last checkpoint) | Restart from Checkpoint |
+| Pause          | Controls panel             | Controls (Back returns) |
+| Pause          | Main Menu                  | Quit to Main Menu       |
+| Pause          | Desktop                    | Quit Game               |
+| Gameplay       | Death Screen               | Player health reaches 0 |
+| Death Screen   | Gameplay (last checkpoint) | Automatic after 3 s     |
+| Gameplay       | Victory Screen             | 2 s after the boss dies |
+| Victory Screen | Main Menu                  | Return to Main Menu     |
+| Victory Screen | Desktop                    | Quit                    |
+
 ### 4.3.2. Screen Descriptions
 
 #### 4.3.2.1. Main Menu Screen
 
+Shows the game title with New Game, Controls and Quit. New Game loads Area01.
+
 #### 4.3.2.2. Options Screen
+
+There is no options screen in the current build. The main menu and pause menu open a Controls panel instead, which lists every action with its keyboard and mouse and gamepad bindings, read from the Input Actions asset.
 
 #### 4.3.2.3. Gameplay / HUD Screen
 
+Shows the HUD (see 7.1.1), an interact prompt when an object is in range, and the boss health bar during the boss fight.
+
 #### 4.3.2.4. Pause Screen
+
+Freezes the game and shows Resume, Restart from Checkpoint, Controls, Quit to Main Menu and Quit Game. Gameplay input is ignored while paused.
 
 #### 4.3.2.5. Death Screen
 
+A dark overlay with "YOU DIED" fades in over 0.8 s. After 3 s the player respawns at the last checkpoint. It has no buttons.
+
 #### 4.3.2.6. Victory Screen
+
+Shows "VICTORY" 2 s after the boss dies and pauses the game, with Return to Main Menu and Quit.
 
 ## 4.4. Game Options
 
 ## 4.5. Replaying and Saving
+
+Nothing is saved to disk. The respawn point and progress last until the player returns to the main menu or closes the game, and New Game always starts Area01 from the beginning.
 
 ## 4.6. Accessibility
 
@@ -479,13 +543,27 @@ Each stat ranges from 10 to 20. The derived values are linear, base + per point 
 
 #### 5.2.2.1 General Description
 
+Area01 is a grey-box level of six rooms in a straight line, from the start room to the boss room. The rooms are listed in 6.1.4.
+
 #### 5.2.2.2 Physical Characteristics
+
+Flat floors with 4 m high walls and 4 m wide openings between rooms. The hall has four pillars. There are no ceilings, stairs or height changes.
 
 #### 5.2.2.3 Levels that Use Area
 
+Level 1 (see 6.1).
+
 #### 5.2.2.4 Connections to Other Areas
 
+The antechamber connects to the boss room through the boss door. There are no other areas.
+
 ### 5.2.3 Boss Room
+
+The boss room is a 24 x 24 m arena with no pillars or other obstacles. The Hollow Warden waits 14 m inside the door.
+
+The player opens the door from the antechamber with Interact. The fight starts when the player steps into the arena: the door shuts and locks, the boss health bar appears and the boss engages. The shut door also blocks the NavMesh, so the boss cannot leave. The door cannot be opened again until the fight ends.
+
+If the player dies, the boss resets and the door reopens. When the boss dies, the door opens and the victory screen follows.
 
 ## 5.3 Characters
 
@@ -497,43 +575,147 @@ Each stat ranges from 10 to 20. The derived values are linear, base + per point 
 
 #### 5.3.1.2.1 Physical Characteristics
 
+The Wanderer: a Blender model of about 45,000 triangles with a sword and shield, skinned to the Mixamo skeleton.
+
 #### 5.3.1.2.2 Animations
+
+All clips come from the Mixamo Sword and Shield Pack.
+
+| **Action**   | **Clip**                                                   | **Animation events**             |
+|--------------|------------------------------------------------------------|----------------------------------|
+| Movement     | Idle, walk and run clips, with strafe clips when locked on | OnFootstep                       |
+| Attack       | Attack_Slash                                               | AttackHit, AttackRecover         |
+| Dodge        | Sprint_to_roll                                             | IFrameStart, IFrameEnd, DodgeEnd |
+| Block        | Block, Block_Idle, Block_Hit                               | -                                |
+| Heal         | PowerUp (placeholder)                                      | HealApply, HealEnd               |
+| Hit reaction | Hit_Body                                                   | HitReactEnd                      |
+| Guard break  | Hit_Shield                                                 | -                                |
 
 #### 5.3.1.3 Special Abilities
 
+Dodge roll with an invincibility window, block, heal and lock-on (see 4.2.5.3 and 7.1.4).
+
 #### 5.3.1.4 Statistics
+
+| **Stat**                                        | **Value**                          |
+|-------------------------------------------------|------------------------------------|
+| Vitality, Endurance, Strength, Precision, Poise | 10 each                            |
+| Health                                          | 100                                |
+| Stamina                                         | 100, regenerating at 30 per second |
+| Defence                                         | 5                                  |
+| Max poise                                       | 8                                  |
+| Crit chance                                     | 10%                                |
+| Heal charges                                    | 3, restoring 40 health each        |
+| Walk / run / sprint                             | 1.35 / 3.5 / 5.0 m/s               |
 
 ### 5.3.2 Enemy A 
 
 #### 5.3.2.1 Look
 
-Greybox placeholder: the player's Mixamo character tinted a different colour, holding a greybox sword whose blade glows during attack wind-ups.
+The Hollow Soldier: a Blender model of about 44,000 triangles with a sword, skinned to the Mixamo skeleton. The body and sword glow orange during attack wind-ups.
 
 #### 5.3.2.2 Attacks
 
 Enemy A has two attacks, a slash and a heavy slash, chosen by weighted random selection (see 8.1.3). Each attack glows orange during its wind-up, and the heavy slash moves forward with its clip's motion. Each swing's speed varies between 0.9x and 1.1x, with the wind-up and hit timing scaled to match.
 
+| **Attack** | **Clip**             | **Range / arc** | **Multiplier** | **Damage** | **Poise damage** | **Block cost** | **Speed range** | **Hyper armour** | **Weight** | **Cooldown** |
+|------------|----------------------|-----------------|----------------|------------|------------------|----------------|-----------------|------------------|------------|--------------|
+| Slash      | Attack_BackhandSlash | 2.2 m / +/-50°  | x1.0           | 19         | 10               | 20             | 0.9-1.1         | No               | 3          | 1.5 s        |
+| Heavy      | Attack_HeavySlash    | 2.6 m / +/-60°  | x1.5           | 28         | 15               | 30             | 0.9-1.1         | No               | 1          | 4 s          |
+
+Damage is the average against the player's default stats, before the 0.9-1.1 variance and crits. Block cost is the stamina a blocked hit takes.
+
 #### 5.3.2.3 Statistics
 
-Each Enemy A rolls its own walk speed (1.15-1.55 m/s) and run speed (3.0-3.4 m/s) when it spawns, slightly slower than the player's run so the player can disengage. It staggers on the third player slash and recovers for 0.8 s after each attack. All values live in its config asset, EnemyA_Config.
+Each Enemy A rolls its own walk speed (1.15-1.55 m/s) and run speed (3.0-3.4 m/s) when it spawns, slightly slower than the player's run so the player can disengage. It staggers on the third player slash and recovers for 0.8 s after each attack. Movement, perception and attack-choice values live in its config asset, EnemyA_Config; attack values are in the AttackData assets and stats are on the prefab.
+
+| **Stat**                 | **Value**                       |
+|--------------------------|---------------------------------|
+| Health                   | 95                              |
+| Defence                  | 5                               |
+| Max poise                | 25 (staggers on player slash 3) |
+| Poise reset delay        | 3 s                             |
+| Walk speed               | 1.15-1.55 m/s                   |
+| Run speed                | 3-3.4 m/s                       |
+| Recovery after an attack | 0.8 s                           |
+| Stagger length           | 1.5 s                           |
 
 ### 5.3.3 Enemy B 
 
 #### 5.3.3.1 Look
 
+The Bulwark: a Blender model of about 49,000 triangles with its own weapon, skinned to the Mixamo skeleton. It is a prefab variant of Enemy A, 1.25 times larger, with the same wind-up glow.
+
 #### 5.3.3.2 Attacks
 
+Enemy B has two attacks, a heavy and a wide sweep. A poise break does not interrupt the heavy (hyper armour), but does interrupt the sweep.
+
+| **Attack** | **Clip**            | **Range / arc** | **Multiplier** | **Damage** | **Poise damage** | **Block cost** | **Speed range** | **Hyper armour** | **Weight** | **Cooldown** |
+|------------|---------------------|-----------------|----------------|------------|------------------|----------------|-----------------|------------------|------------|--------------|
+| Heavy      | Attack_JumpSlash    | 2.4 m / +/-45°  | x2.0           | 37         | 30               | 50             | 0.9-1           | Yes              | 1          | 7 s          |
+| Sweep      | Attack_BackhandSpin | 2.6 m / +/-120° | x1.2           | 22         | 20               | 30             | 0.85-0.95       | No               | 2          | 3 s          |
+
+Damage and block cost are worked out as in 5.3.2.2.
+
+**Retaliation.** If Enemy B takes 3 hits within 1.8 s outside its own attacks, it sweeps straight away, ignoring its cooldown and reach check. A stagger clears the count.
+
 #### 5.3.3.3 Statistics
+
+| **Stat**                 | **Value**                       |
+|--------------------------|---------------------------------|
+| Health                   | 200                             |
+| Defence                  | 15                              |
+| Max poise                | 55 (staggers on player slash 6) |
+| Poise reset delay        | 8 s                             |
+| Walk speed               | 1-1.15 m/s                      |
+| Run speed                | 2.3-2.6 m/s                     |
+| Recovery after an attack | 1.2 s                           |
+| Stagger length           | 2 s                             |
+
+The walk and run speeds are rolled for each enemy when it spawns, as for Enemy A.
 
 ### 5.3.4 Boss 
 
 #### 5.3.4.1 Look
 
+The boss is called The Hollow Warden. It is a Blender model of about 51,000 triangles with a greatsword, skinned to the Mixamo skeleton. It is a prefab variant of Enemy B at 1.6 times scale, with the same wind-up glow.
+
 #### 5.3.4.2 Phase 1 Attacks
+
+| **Attack** | **Clip**         | **Range / arc** | **Multiplier** | **Damage** | **Poise damage** | **Block cost** | **Speed range** | **Hyper armour** | **Weight** | **Cooldown** |
+|------------|------------------|-----------------|----------------|------------|------------------|----------------|-----------------|------------------|------------|--------------|
+| Slash      | Attack_Slash     | 3.6 m / +/-60°  | x1.5           | 28         | 25               | 30             | 0.95-1.05       | No               | 3          | 2 s          |
+| Heavy      | Attack_JumpSlash | 3.6 m / +/-45°  | x2.6           | 48         | 40               | 50             | 0.9-1           | Yes              | 1          | 6 s          |
+| Sweep      | Attack_HeavySpin | 3.8 m / +/-120° | x1.7           | 32         | 30               | 40             | 0.95-1.05       | No               | 2          | 4 s          |
+
+Damage and block cost are worked out as in 5.3.2.2. The boss retaliates with its sweep after 3 hits within 1.8 s, in the same way as Enemy B.
 
 #### 5.3.4.3 Phase 2 Attacks
 
+Phase 2 keeps the three phase 1 attacks with shorter cooldowns (slash 1.5 s, heavy 5 s, sweep 3.5 s) and adds a leap.
+
+| **Attack** | **Clip**           | **Range / arc** | **Multiplier** | **Damage** | **Poise damage** | **Block cost** | **Speed range** | **Hyper armour** | **Weight** | **Cooldown** |
+|------------|--------------------|-----------------|----------------|------------|------------------|----------------|-----------------|------------------|------------|--------------|
+| Leap       | Attack_JumpSlam360 | 5.5 m / +/-50°  | x2.4           | 45         | 45               | 50             | 0.95-1.05       | Yes              | 2          | 6 s          |
+
+The leap carries the boss up to 3.5 m further through a code lunge, which stops 2.2 m from the player.
+
 #### 5.3.4.4 Statistics
+
+| **Stat**                 | **Value**                        |
+|--------------------------|----------------------------------|
+| Health                   | 600                              |
+| Defence                  | 30                               |
+| Max poise                | 96 (staggers on player slash 10) |
+| Poise reset delay        | 8 s                              |
+| Walk speed               | 1.1-1.25 m/s                     |
+| Run speed                | 2.8-3.1 m/s                      |
+| Recovery after an attack | 1.2 s                            |
+| Stagger length           | 1.5 s                            |
+| Phase 2 starts at        | 50% health                       |
+| Phase 2 attack speed     | x1.15                            |
+| Phase 2 recovery time    | x0.7                             |
+| Phase 2 movement speed   | x1.2                             |
 
 # 6. Levels
 
@@ -541,21 +723,51 @@ Each Enemy A rolls its own walk speed (1.15-1.55 m/s) and run speed (3.0-3.4 m/s
 
 ### 6.1.1 Synopsis
 
+Level 1 is Area01, the only level. The player moves through six rooms in a straight line, fights five regular enemies and finishes with the boss.
+
 ### 6.1.2 Introductory Material
+
+There is no introductory cut scene and there are no tutorial prompts. New Game starts the player in the start room, and the controls are listed in the Controls panel.
 
 ### 6.1.3 Objectives
 
+Reach the boss room and defeat The Hollow Warden.
+
 ### 6.1.4 Map
+
+| **Room**           | **Width x length** | **Contents**                |
+|--------------------|--------------------|-----------------------------|
+| 1. Start room      | 14 x 14 m          | Player start, one Enemy A   |
+| 2. Checkpoint room | 8 x 6 m            | Checkpoint 1                |
+| 3. Corridor        | 4 x 22 m           | One Enemy B                 |
+| 4. Hall            | 22 x 22 m          | Three Enemy A, four pillars |
+| 5. Antechamber     | 8 x 8 m            | Checkpoint 2, boss door     |
+| 6. Boss room       | 24 x 24 m          | The Hollow Warden           |
 
 ### 6.1.5 Critical Path
 
+Start room into checkpoint room into corridor into hall into antechamber into boss room. There are no side paths or shortcuts.
+
 ### 6.1.6 Encounters
+
+| **Room**   | **Enemies**                    |
+|------------|--------------------------------|
+| Start room | 1 x Enemy A                    |
+| Corridor   | 1 x Enemy B                    |
+| Hall       | 3 x Enemy A                    |
+| Boss room  | The Hollow Warden (two phases) |
+
+Beaten enemies stay dead when the player rests and come back when the player dies or restarts from the checkpoint.
 
 ### 6.1.7 Level Walkthrough
 
 ### 6.1.8 Closing Material
 
+The victory screen, which returns to the main menu. There are no credits.
+
 ## 6.2 Training Level
+
+There is no separate training level. The Playground scene is a development test scene and is not in the build.
 
 # 7. Interface
 
@@ -563,15 +775,26 @@ Each Enemy A rolls its own walk speed (1.15-1.55 m/s) and run speed (3.0-3.4 m/s
 
 ### 7.1.1 HUD
 
-The HUD sits in the top-left: a red health bar, a green stamina bar below it, and pips for the remaining heal charges. Poise is hidden from the player.
+The HUD sits in the top-left: a red health bar, a green stamina bar below it, and pips for the remaining heal charges. Poise is hidden from the player. During the boss fight, the boss's name and health bar are shown at the bottom of the screen.
 
 ### 7.1.2 Menus
 
+All menus work with mouse, keyboard and gamepad, and use the MedievalSharp font.
+
+| **Menu**       | **Options**                                                             |
+|----------------|-------------------------------------------------------------------------|
+| Main menu      | New Game, Controls, Quit                                                |
+| Pause menu     | Resume, Restart from Checkpoint, Controls, Quit to Main Menu, Quit Game |
+| Controls panel | Back                                                                    |
+| Victory screen | Return to Main Menu, Quit                                               |
+
 ### 7.1.3 Rendering System
+
+Universal Render Pipeline (URP) 17.6.0.
 
 ### 7.1.4 Camera
 
-The camera is built with Cinemachine 3 and uses two cameras: a free-look orbit camera driven by the Look input, and a lock-on camera that frames both the player and the target. Locking on raises the lock-on camera's priority and Cinemachine blends between them.
+The camera is built with Cinemachine 6.6.0 and uses two cameras: a free-look orbit camera driven by the Look input, and a lock-on camera that frames both the player and the target. Locking on raises the lock-on camera's priority and Cinemachine blends between them.
 
 | **Lock-on rule** | **Behaviour**                                                                                                                                             |
 |------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -581,7 +804,14 @@ The camera is built with Cinemachine 3 and uses two cameras: a free-look orbit c
 
 ### 7.1.4.1 Positioning
 
+| **Camera** | **Position**                                                                                              | **Field of view** |
+|------------|-----------------------------------------------------------------------------------------------------------|-------------------|
+| Free look  | Orbits the player at a radius of 4 m, with vertical movement limited to between -10° and 60°              | 40°               |
+| Lock-on    | Follows 4 m behind the player, 0.6 m to the side and 0.6 m up, and aims at the group of player and target | 40°               |
+
 ### 7.1.4.2 Collision Handling
+
+Both cameras use Cinemachine's Deoccluder, which pulls the camera forward when level geometry blocks its view of the player. The camera keeps a 0.2 m radius from walls.
 
 ### 7.1.5 Lighting Models
 
@@ -589,16 +819,18 @@ The camera is built with Cinemachine 3 and uses two cameras: a free-look orbit c
 
 Controls use the Input System with one Input Actions asset. A single PlayerInputHandler reads input and passes it to the rest of the game, so no gameplay script reads devices directly. Keyboard and mouse and gamepad are both supported.
 
-| **Action**   | **Keyboard and mouse** | **Gamepad**   |
-|--------------|------------------------|---------------|
-| Move         | WASD                   | Left stick    |
-| Look         | Mouse                  | Right stick   |
-| Sprint       | \[confirm\]            | \[confirm\]   |
-| Lock-on      | \[confirm\]            | \[confirm\]   |
-| Attack       | Left mouse button      | West button   |
-| Dodge        | Space                  | East button   |
-| Block (hold) | Right mouse button     | Left shoulder |
-| Heal         | R                      | North button  |
+| **Action**   | **Keyboard and mouse** | **Gamepad**       |
+|--------------|------------------------|-------------------|
+| Move         | WASD                   | Left stick        |
+| Look         | Mouse                  | Right stick       |
+| Sprint       | Left Shift             | Left stick press  |
+| Lock-on      | Middle mouse button    | Right stick press |
+| Attack       | Left mouse button      | West button       |
+| Dodge        | Space                  | East button       |
+| Block (hold) | Right mouse button     | Left shoulder     |
+| Heal         | R                      | North button      |
+| Interact     | E                      | South button      |
+| Pause        | Esc                    | Start             |
 
 ## 7.3 Audio
 
@@ -608,6 +840,20 @@ Controls use the Input System with one Input Actions asset. A single PlayerInput
 
 **Footsteps.** OnFootstep animation events sit on every foot contact in the locomotion and strafe clips. Events from clips with less than half the blend weight are ignored, so blend trees do not play double footsteps. Each step plays a random clip with slight pitch and volume variation and never repeats the same clip twice in a row.
 
+**Impact feedback.** Every landed or blocked hit plays a sound, throws sparks, shakes the camera and freezes the game briefly. Shake is multiplied by the attack's damage multiplier.
+
+| **Event**       | **Hit-stop (s)** | **Shake** | **Sparks** | **Sound**            |
+|-----------------|------------------|-----------|------------|----------------------|
+| Player hits     | 0.06             | 0.12      | 14         | Body hit (3 variations) |
+| Player kills    | 0.14             | 0.25      | 30         | Heavy body hit |
+| Player is hit   | 0.07             | 0.22      | 12         | Body hit (3 variations) |
+| Block           | 0.05             | 0.12      | 18         | Sword clash (3 variations) |
+| Guard break     | 0.12             | 0.30      | 32         | Hammer on metal |
+
+Each swing also has a whoosh on its AttackHit event, and enemies play a sword-drawing sound as a wind-up starts. Both are pitched lower for Enemy B and the boss.
+
+**Sources.** The sounds are free recordings, not made for this project: metal clashes for blocks, a hammer on metal for the guard break, body impacts for hits and kills, short swishes for swings. Leading silence was trimmed so each sound starts on its animation event. Pitch varies by about 6% on every hit and swing so repeats sound less identical. Credits are in 12.1.4.
+
 ## 7.6 Help System
 
 # 8. Artificial Intelligence
@@ -616,29 +862,42 @@ Controls use the Input System with one Input Actions asset. A single PlayerInput
 
 ### 8.1.1 Architecture
 
-Enemy AI uses a small generic hierarchical finite state machine: states can contain their own sub-state machines, so behaviour like "Combat" is broken into smaller states without one large switch statement. All behaviour values (ranges, speeds, attack list, weights, cooldowns, recovery time) live in a config asset, so Enemy B is planned as mostly a new config and a prefab variant. Enemies reuse the player's combat systems: CombatStats, HitResolver, AttackData, poise and the lock-on target.
+Enemy AI uses a small generic hierarchical finite state machine: states can contain their own sub-state machines, so behaviour like "Combat" is broken into smaller states without one large switch statement. All behaviour values (ranges, speeds, attack list, weights, cooldowns, recovery time) live in a config asset, so Enemy B is mostly a new config, an animator override and a prefab variant, and the boss is built the same way. Enemies reuse the player's combat systems: CombatStats, HitResolver, AttackData, poise and the lock-on target.
 
 ### 8.1.2 States and Transitions
 
-| **State**          | **Behaviour**                                            | **Leaves when**                                                                |
-|--------------------|----------------------------------------------------------|--------------------------------------------------------------------------------|
-| Idle / Patrol      | Waits or patrols near its spawn point                    | Notices the player                                                             |
-| Alert              | Turns towards the player                                 | Moves to Chase                                                                 |
-| Chase              | Follows a NavMesh path at its rolled run speed           | In attack range (Combat); player beyond 18 m or enemy 20 m from spawn (Return) |
-| Combat: Reposition | Holds 1.3-1.8 m from the player, strafing or backing off | An attack is chosen                                                            |
-| Combat: Attack     | Wind-up with orange glow, then the swing                 | The attack ends                                                                |
-| Combat: Recover    | 0.8 s recovery window, open to punishment                | Back to Reposition                                                             |
-| Staggered          | Poise broken; the current attack is cancelled            | Stagger ends                                                                   |
-| Return             | Walks back to its spawn point; fights back if hit        | Arrives home, or notices the player again 5 m back inside the leash            |
-| Dead               | Body falls; lock-on target disabled                      | -                                                                              |
+| **State**          | **Behaviour**                                                                         | **Leaves when**                                                                |
+|--------------------|---------------------------------------------------------------------------------------|--------------------------------------------------------------------------------|
+| Idle / Patrol      | Waits at its spawn point, or patrols if it has patrol points (none are set in Area01) | Notices the player                                                             |
+| Alert              | Turns towards the player                                                              | Moves to Chase                                                                 |
+| Chase              | Follows a NavMesh path at its rolled run speed                                        | In attack range (Combat); player beyond 18 m or enemy 20 m from spawn (Return) |
+| Combat: Reposition | Holds 1.3-1.8 m from the player (Enemy A), strafing or backing off                    | An attack is chosen                                                            |
+| Combat: Attack     | Wind-up with orange glow, then the swing                                              | The attack ends                                                                |
+| Combat: Recover    | Recovery window (0.8 s for Enemy A), open to punishment                               | Back to Reposition                                                             |
+| Staggered          | Poise broken; the current attack is cancelled unless it has hyper armour              | Stagger ends                                                                   |
+| Return             | Walks back to its spawn point; fights back if hit                                     | Arrives home, or notices the player again 5 m back inside the leash            |
+| Dead               | Body falls; lock-on target disabled                                                   | -                                                                              |
 
 ### 8.1.3 Attack Selection
 
-In Reposition, the enemy picks an attack by weighted random choice from the attacks that are off cooldown and that it has enough stamina for. Each attack's weight and cooldown are set in the config, so different enemy types can favour different attacks without code changes.
+In Reposition, the enemy picks an attack by weighted random choice from the attacks that are off cooldown and in reach, as long as it has any stamina left. Each attack's weight and cooldown are set in the config, so different enemy types can favour different attacks without code changes.
 
 ### 8.1.4 Group Coordination
 
+Enemies take turns. An enemy that is ready to attack waits while another enemy is swinging, and for 0.5 s after that swing ends (groupAttackGap in the config). While it waits it keeps its distance and strafes. Retaliation attacks ignore the turn. In a test with three Enemy A, an attack started about every 1.8 s and two were never swinging at once.
+
 ## 8.2 Boss AI
+
+The boss uses the same state machine as the regular enemies, with a BossConfig asset that adds the phase 2 values.
+
+| **Behaviour**        | **Regular enemies**                    | **Boss**                                        |
+|----------------------|----------------------------------------|-------------------------------------------------|
+| Starting a fight     | Notices the player by sight or hearing | Waits until the player enters the arena         |
+| Giving up            | Returns to its spawn point             | Never gives up during the fight                 |
+| When the player dies | Walks home, then resets on respawn     | Stands still, then resets to phase 1 on respawn |
+| Phases               | One                                    | Two                                             |
+
+**Phase transition.** The hit that takes the boss to 50% health or below cancels what it is doing and starts the PhaseTransition state, a roar (the Idle_SwordSwing clip). The boss cannot be staggered during the roar but still takes damage. When the roar ends, phase 2 begins: the leap is added, and attacks, recovery and movement are faster (see 5.3.4.4).
 
 ## 8.3 Support AI
 
@@ -715,7 +974,7 @@ The FYP is worth 15 credits, which corresponds to 375-450 hours for the whole ye
 |------------|-----------|--------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------|
 | 1          | 1-2       | Project setup (Unity 6.6, GitHub, Trello); player movement and camera, evaluation plan and Ethics form                                     | Ethics form submitted                   |
 | 2          | 3-4       | Stats and damage formula, stamina, poise and stagger, Enemy A with hierarchical FSM, code-driven movement, block and heal, automated tests | Player combat feature-complete; Enemy A |
-| 3          |           |                                                                                                                                            |                                         |
+| 3          | 5-6       | Enemy B, Area01 grey-box level, checkpoints, death and respawn                                                                             | Enemy B; Area01 grey box                |
 | 4          |           |                                                                                                                                            |                                         |
 | 5          |           |                                                                                                                                            |                                         |
 | 6          |           |                                                                                                                                            |                                         |
@@ -723,8 +982,6 @@ The FYP is worth 15 credits, which corresponds to 375-450 hours for the whole ye
 | 8          |           |                                                                                                                                            |                                         |
 | 9          |           |                                                                                                                                            |                                         |
 | 10         |           |                                                                                                                                            |                                         |
-| 11         |           |                                                                                                                                            |                                         |
-| 12         |           |                                                                                                                                            |                                         |
 
 *The GDD is written alongside development in every sprint.*
 
@@ -753,16 +1010,21 @@ Git with GitHub. GitHub provides free private hosting and a full commit history 
 
 Each feature is checked against its description in this document before its Trello card is closed. The combat test scene shows a debug readout for every hit (range, angle, each term of the damage formula) to verify the formula.
 
-**Automated tests.** Six Play-mode tests with 80 checks run from the editor menu (MTDW then Tests then Run All), each in a fresh Play session, and print a pass or fail verdict. All pass.
+**Automated tests.** Eleven Play-mode tests with 182 checks run from the editor menu (MTDW then Tests then Run All), each in a fresh Play session, and print a pass or fail verdict. All pass.
 
 | **Test**             | **Checks** | **Covers**                                                                  |
 |----------------------|------------|-----------------------------------------------------------------------------|
 | PlayerLocomotion     | 18         | Speeds, no sliding, sprint-turn sliding, roll distance, strafe speed, lunge |
-| CombatRegression     | 13         | Input buffering, i-frames, stamina, poise, stagger                          |
+| CombatRegression     | 16         | Input buffering, i-frames, stamina, poise, stagger, unlocked swings, hit-stop |
 | BlockHeal            | 21         | Block, guard break, heal and its interruption                               |
 | EnemyPerceptionLeash | 13         | Sight, hearing, leash, chase speed, disengaging                             |
 | EnemyCombatDodge     | 8          | Attack loop, telegraph, dodging enemy attacks                               |
 | EnemyStaggerDeath    | 7          | Stagger and death                                                           |
+| EnemyB               | 15         | Retaliation, high poise, hyper armour, sweep arc                            |
+| GroupFight           | 6          | Three enemies taking turns, player swing timing                             |
+| CheckpointRespawn    | 27         | Resting, death screen, respawn, enemy reset                                 |
+| Boss                 | 26         | Fight start, locked door, phase change, reset, victory                      |
+| MenuFlow             | 25         | Pause, restart, input blocked while paused, victory screen                  |
 
 The tests caught real bugs during development: the slash creeping forward on every swing, sliding when turning while sprinting, the lunge pushing the player into the enemy, and an unreliable dodge test.
 
@@ -799,6 +1061,10 @@ Unity Profiler checks against the 60-fps target at the end of each semester-2 sp
 
 ### 12.1.2 Models
 
+| **Asset**                                                                    | **Author / Source**              | **Licence** | **Link**                                                          |
+|------------------------------------------------------------------------------|----------------------------------|-------------|-------------------------------------------------------------------|
+| Wanderer, Hollow Soldier, Bulwark and Hollow Warden, with weapons and shield | Made for this project in Blender from scripts written with Claude Code (Anthropic) | \-          | Source~ folder of each character in Assets/Project/Art/Characters |
+
 ### 12.1.3 Animations
 
 | **Asset**             | **Author / Source** | **Licence** | **Link**                            |
@@ -807,13 +1073,37 @@ Unity Profiler checks against the 60-fps target at the end of each semester-2 sp
 
 ### 12.1.4 Audio
 
+| **Asset** (original file name) | **Author / Source** | **Licence** | **Link** |
+|---|---|---|---|
+| Swing_1 to 3 (swing, swing2, swing3), WindUp (sword-unsheathe) | artisticdude, RPG Sound Pack | CC0 1.0 | [OpenGameArt](https://opengameart.org/content/rpg-sound-pack) |
+| Block_1 to 3 (sword_clash 2, 4 and 7) | StarNinjas, 20 Sword Sound Effects (Attacks and Clashes) | CC0 1.0 | [OpenGameArt](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes) |
+| Hit_1 to 3 (hit14, hit17, hit23), Kill (hit21) | Independent.nu, 37 hits/punches (submitted by qubodup) | CC0 1.0 | [OpenGameArt](https://opengameart.org/content/37-hitspunches) |
+| GuardBreak (metal-hammer-hit-02) | Vehicle, Fantasy Sound Effects (Tinysized SFX) | CC0 1.0 | [OpenGameArt](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) |
+| Footsteps (footstep-on-concrete-1 to 4) | SFX Library | To be confirmed on the site | [SFX Library](https://www.sfxlibrary.com/category/footstep) |
+
+The combat sounds were trimmed, converted to mono and levelled for the game. Full references are in 12.2.
+
 ### 12.1.5 Other
+
+| **Asset**          | **Author / Source** | **Licence**               | **Link**                           |
+|--------------------|---------------------|---------------------------|------------------------------------|
+| MedievalSharp font | wmk69               | SIL Open Font License 1.1 | [OFL](https://openfontlicense.org) |
 
 ## 12.2. References
 
-Hunicke, R., Leblanc, M. and Zubek, R. (2004). *MDA: A formal approach to game design and game research*. \[online\] Northwestern University, pp.2. Available at: https://users.cs.northwestern.edu/~hunicke/MDA.pdf \[Accessed 15 Oct. 2026\].
+artisticdude (2011). *RPG Sound Pack*. \[online\] OpenGameArt.org. Available at: https://opengameart.org/content/rpg-sound-pack \[Accessed 28 Dec. 2026\].
 
-W.A. IJsselsteijn, Kort, Y.A.W. de and K. Poels (2025). *The game experience questionnaire*. \[online\] Research portal Eindhoven University of Technology. Available at: https://research.tue.nl/en/publications/the-game-experience-questionnaire/ \[Accessed 15 Oct. 2026\].
+Hunicke, R., LeBlanc, M. and Zubek, R. (2004). *MDA: A formal approach to game design and game research*. In: *Proceedings of the AAAI Workshop on Challenges in Game AI*. \[online\] AAAI, pp.1-5. Available at: https://users.cs.northwestern.edu/~hunicke/MDA.pdf \[Accessed 15 Oct. 2026\].
+
+IJsselsteijn, W.A., de Kort, Y.A.W. and Poels, K. (2013). *The game experience questionnaire*. \[online\] Eindhoven: Technische Universiteit Eindhoven. Available at: https://research.tue.nl/en/publications/the-game-experience-questionnaire/ \[Accessed 15 Oct. 2026\].
+
+Independent.nu (2009). *37 hits/punches*. \[online\] OpenGameArt.org. Available at: https://opengameart.org/content/37-hitspunches \[Accessed 28 Dec. 2026\].
+
+SFX Library (n.d.). *Footstep sound effects*. \[online\] Available at: https://www.sfxlibrary.com/category/footstep \[Accessed 29 Oct. 2026\].
+
+StarNinjas (2021). *20 Sword Sound Effects (Attacks and Clashes)*. \[online\] OpenGameArt.org. Available at: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes \[Accessed 28 Dec. 2026\].
+
+Vehicle (2015). *Fantasy Sound Effects (Tinysized SFX)*. \[online\] OpenGameArt.org. Available at: https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx \[Accessed 28 Dec. 2026\].
 
 ## 12.3. Project Logs
 
@@ -821,3 +1111,4 @@ W.A. IJsselsteijn, Kort, Y.A.W. de and K. Poels (2025). *The game experience que
 |------------|-------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|-----------|------------------------------------------------------------------------|
 | 1          | Project setup; player movement and camera; evaluation plan; Ethics form | Setup; controller; camera with lock-on; Ethics form submitted. Ahead of plan: footsteps, combat state machine with event queue, dodge with i-frames. | \[ \]     | Movement later changed from root motion to code (supervisor feedback). |
 | 2          | Combat systems and first enemy                                          | Stats, damage formula, stamina, HUD, poise, Enemy A, code-driven movement, block, heal, 80 automated checks.                                         | \[ \]     | Next: Enemy B, grey-box level and checkpoint.                          |
+| 3          | Enemy B, grey-box level and checkpoint                                  | Enemy B with retaliation and hyper armour, Area01 grey box, checkpoints, death screen and respawn (20/11/2026).                                      |           |                                                                        |

@@ -47,5 +47,5 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  speedMin: 0.95
-  speedMax: 1.05
+  speedMin: 1.3
+  speedMax: 1.4

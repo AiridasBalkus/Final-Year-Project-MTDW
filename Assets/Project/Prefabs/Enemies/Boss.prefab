@@ -24,6 +24,18 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 22100000, guid: 478506937a7da97499840ec42e484ad7, type: 2}
+    - target: {fileID: 2312097419134600753, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f2a728cc73677814a990329eed6b78ff, type: 2}
+    - target: {fileID: 3514918845254816784, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: pitch
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 3516291984842890940, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4809265693490773229, guid: 105d07b0f18b0a845a647ccff22bd275, type: 3}
     - target: {fileID: 3918135674801468265, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
       propertyPath: defence
       value: 30
@@ -95,6 +107,18 @@ PrefabInstance:
     - target: {fileID: 5297659821690171587, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
       propertyPath: m_Name
       value: Boss
+      objectReference: {fileID: 0}
+    - target: {fileID: 5884258736800706555, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8041248691017598406, guid: b3c02aefdb152dd4b8663443c28944ea, type: 3}
+    - target: {fileID: 5884258736800706555, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f2a728cc73677814a990329eed6b78ff, type: 2}
+    - target: {fileID: 6324704588713840581, guid: 90451dac3d41b6748a360b5c46fecdaa, type: 3}
+      propertyPath: pitch
+      value: 0.65
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

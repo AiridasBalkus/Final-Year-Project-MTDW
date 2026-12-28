@@ -15,7 +15,7 @@ public class EnemyBTest : PlayModeTest
 {
     public override string Name => "EnemyB";
 
-    static readonly System.Reflection.FieldInfo WalkSpeedField = typeof(EnemyBrain).GetField("<WalkSpeed>k__BackingField", Private);
+    static readonly System.Reflection.FieldInfo BaseWalkSpeed = typeof(EnemyBrain).GetField("baseWalkSpeed", Private);
 
     EnemyBrain b;
     CombatStats bStats;
@@ -111,7 +111,7 @@ public class EnemyBTest : PlayModeTest
         {
             case 0:
                 if (!path.StartsWith("Combat")) break;
-                WalkSpeedField.SetValue(b, 0f);
+                BaseWalkSpeed.SetValue(b, 0f);
                 Teleport(b.transform.position + b.transform.forward * 1.9f, -b.transform.forward);
                 LockOnto(b.GetComponent<LockOnTarget>());
                 bStats.RestoreAll();
@@ -168,7 +168,7 @@ public class EnemyBTest : PlayModeTest
                 }
                 // a new pair starts once the last pair's first hit will be out of the window when this one lands
                 bool pairDone = hits % 2 == 0;
-                if (hits < 6 && (!pairDone || hits == 0 || now - pairFirstHitAt > b.config.retaliateWindow - 0.45f))
+                if (hits < 6 && (!pairDone || hits == 0 || now - pairFirstHitAt > b.config.retaliateWindow - 0.25f))
                     AttackWhenReady(now);
                 if (hits == 5 && !checkedFive && now - lastHitAt > 0.1f)
                 {
@@ -190,7 +190,7 @@ public class EnemyBTest : PlayModeTest
                     bStats.RestoreAll();
                     PlayerStamina.Refill(); // part 3's slashes can leave it at 0, which drops the press
                     bStats.TakePoiseDamage(bStats.MaxPoise - 5f); // one slash from breaking
-                    b.Combat.ForceAttack(0);
+                    b.Combat.StartAttack(0);
                     PressAttack();
                     lastPress = now;
                     hyperHitAt = now;
@@ -220,7 +220,7 @@ public class EnemyBTest : PlayModeTest
             case 5:
                 if (path != "Combat/Reposition") break; // wait out the heavy and its recovery
                 bStats.RestoreAll();
-                b.Combat.ForceAttack(b.config.retaliateAttack);
+                b.Combat.StartAttack(b.config.retaliateAttack);
                 phase = 51;
                 phaseStart = now;
                 break;

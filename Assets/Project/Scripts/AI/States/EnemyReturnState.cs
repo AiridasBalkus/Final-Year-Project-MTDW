@@ -2,14 +2,10 @@ using UnityEngine;
 
 // Walks back to spawn. Notices the player again once well inside the leash
 // (near the edge it would just leash again); getting hit is handled by the brain.
-public class EnemyReturnState : State
+public class EnemyReturnState : EnemyState
 {
-    readonly EnemyBrain brain;
 
-    public EnemyReturnState(EnemyBrain brain) : base("Return")
-    {
-        this.brain = brain;
-    }
+    public EnemyReturnState(EnemyBrain brain) : base("Return", brain) { }
 
     public override void Tick()
     {

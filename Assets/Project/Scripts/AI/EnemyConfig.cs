@@ -46,6 +46,7 @@ public class EnemyConfig : ScriptableObject
     public float repositionTimeMin = 0.5f;
     public float repositionTimeMax = 1.5f;
     public float recoverTime = 0.8f;
+    public float groupAttackGap = 0.5f; // seconds after another enemy's attack before this one may start
     public float staggerTime = 1.5f;
 
     // taking this many hits within the window while not attacking forces retaliateAttack, punishing mashing

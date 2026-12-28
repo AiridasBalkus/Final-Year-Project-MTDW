@@ -1,24 +1,18 @@
 using UnityEngine;
 
 // Wind-up (glow, tracking) until AttackHit, then committed until AttackEnd; all scaled by the rolled Speed.
-public class EnemyAttackState : State
+public class EnemyAttackState : EnemyState
 {
-    public int attackIndex; // set by Reposition before entering
+    public int attackIndex; // set by EnemyCombatState.StartAttack
     public float Speed { get; private set; } = 1f; // of the current/last swing
 
     static readonly int AttackHash = Animator.StringToHash("Attack");
     static readonly int AttackIdHash = Animator.StringToHash("AttackId");
     static readonly int AttackSpeedHash = Animator.StringToHash("AttackSpeed");
 
-    readonly EnemyBrain brain;
-    readonly EnemyCombatState combat;
     bool windingUp;
 
-    public EnemyAttackState(EnemyBrain brain, EnemyCombatState combat) : base("Attack")
-    {
-        this.brain = brain;
-        this.combat = combat;
-    }
+    public EnemyAttackState(EnemyBrain brain) : base("Attack", brain) { }
 
     public override void Enter()
     {
@@ -54,12 +48,13 @@ public class EnemyAttackState : State
 
     public void OnEnd()
     {
-        combat.Sub.Change(combat.Recover);
+        brain.Combat.Sub.Change(brain.Combat.Recover);
     }
 
     public override void Exit()
     {
         windingUp = false;
+        brain.ReportAttackEnded();
         brain.Cue.Off();
         brain.Motor.EndAction();
         brain.Animator.ResetTrigger(AttackHash);

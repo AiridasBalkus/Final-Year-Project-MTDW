@@ -1,16 +1,12 @@
 using UnityEngine;
 
-public class EnemyStaggeredState : State
+public class EnemyStaggeredState : EnemyState
 {
     static readonly int StaggerHash = Animator.StringToHash("Stagger");
 
-    readonly EnemyBrain brain;
     float doneAt;
 
-    public EnemyStaggeredState(EnemyBrain brain) : base("Staggered")
-    {
-        this.brain = brain;
-    }
+    public EnemyStaggeredState(EnemyBrain brain) : base("Staggered", brain) { }
 
     public override void Enter()
     {

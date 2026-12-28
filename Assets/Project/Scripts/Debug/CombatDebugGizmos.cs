@@ -13,6 +13,8 @@ public class CombatDebugGizmos : MonoBehaviour
     public bool showEnemyRanges = true;
     public float labelHeight = 2.2f;
 
+#if UNITY_EDITOR // Handles only exists in the Editor, a build has to leave this out
+
 
     void OnDrawGizmos()
     {
@@ -97,5 +99,6 @@ public class CombatDebugGizmos : MonoBehaviour
         style.normal.textColor = stats.Invincible ? Color.cyan : Color.white;
         Handles.Label(transform.position + Vector3.up * labelHeight, text, style);
     }
+#endif
 
 }

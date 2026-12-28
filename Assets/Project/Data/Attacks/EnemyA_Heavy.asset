@@ -16,8 +16,9 @@ MonoBehaviour:
   halfAngle: 60
   attackMultiplier: 1.5
   staminaCost: 35
-  blockStaminaCost: 35
+  blockStaminaCost: 30
   poiseDamage: 15
+  hyperArmour: 0
   lungeScale: 1
   lungeDistance: 0
   lungeStart: 0.2

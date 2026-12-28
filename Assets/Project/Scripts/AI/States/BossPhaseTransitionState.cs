@@ -1,16 +1,12 @@
 using UnityEngine;
 
 // Boss roar into phase 2, unstaggerable; ends on the PowerUp clip's HealEnd event.
-public class BossPhaseTransitionState : State
+public class BossPhaseTransitionState : EnemyState
 {
     static readonly int RoarHash = Animator.StringToHash("Roar");
 
-    readonly EnemyBrain brain;
 
-    public BossPhaseTransitionState(EnemyBrain brain) : base("PhaseTransition")
-    {
-        this.brain = brain;
-    }
+    public BossPhaseTransitionState(EnemyBrain brain) : base("PhaseTransition", brain) { }
 
     public override void Enter()
     {
