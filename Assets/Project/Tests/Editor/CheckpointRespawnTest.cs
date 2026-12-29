@@ -3,7 +3,7 @@ using UnityEngine;
 using TMPro;
 
 // Checkpoints, death and respawn in Area01.
-// 1. dying before any rest: YOU DIED fades in, the body stays put, respawn at the level start
+// 1. dying before any rest: YOU DIED fades in, the body falls and stays down, respawn at the level start
 // 2. resting (through Interact at Checkpoint_01): prompt shown, health/stamina/heal charges refilled,
 //    respawn point set, enemies left alone (a dead one stays dead, a hurt one stays hurt); no prompt mid-roll
 // 3. killed by Enemy A after resting: it stops attacking the body, respawn at the checkpoint with
@@ -176,7 +176,9 @@ public class CheckpointRespawnTest : PlayModeTest
             checkedFade = true;
             Check($"YOU DIED faded in (alpha {deathScreen.alpha:F2})", deathScreen.alpha > 0.95f);
             float moved = FlatDistance(Fsm.transform.position, deathPosition);
-            Check($"the body stays where it fell (moved {moved:F2} m)", moved < 0.3f);
+            // the death clip falls about 0.9 m backward
+            float head = Fsm.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.Head).position.y - Fsm.transform.position.y;
+            Check($"the body fell and is on the floor (head {head:F2} m up, moved {moved:F2} m)", head < 0.4f && moved < 1.2f);
             Check("still dead behind the screen", Fsm.State == CombatState.Dead);
         }
         return now - deathAt < 1.5f;

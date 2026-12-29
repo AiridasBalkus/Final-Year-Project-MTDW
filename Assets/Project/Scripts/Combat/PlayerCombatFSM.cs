@@ -38,6 +38,7 @@ public class PlayerCombatFSM : MonoBehaviour
     static readonly int GuardBreakHash = Animator.StringToHash("GuardBreak");
     static readonly int GuardBreakSpeedHash = Animator.StringToHash("GuardBreakSpeed");
     static readonly int IsHealingHash = Animator.StringToHash("IsHealing");
+    static readonly int DieHash = Animator.StringToHash("Die");
     const float GuardBreakClipLength = 0.77f; // Hit_Shield, stretched over guardBreakTime
 
     Queue<CombatEvent> events = new Queue<CombatEvent>();
@@ -294,11 +295,13 @@ public class PlayerCombatFSM : MonoBehaviour
         locomotion.MovementEnabled = false;
         locomotion.WalkOnly = false;
         locomotion.Stop();
+        locomotion.ActionMotionScale = 1f; // the death clip's backward fall moves the body
         animator.SetBool(IsBlockingHash, false);
         animator.SetBool(IsHealingHash, false);
         guard.Active = false;
         stamina.RegenMultiplier = 1f;
         stats.Invincible = false;
+        SetTrigger(DieHash);
     }
 
     // back to Locomotion after GameLoop has moved and refilled the player
