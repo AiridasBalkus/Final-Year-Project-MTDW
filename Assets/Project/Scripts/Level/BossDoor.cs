@@ -9,12 +9,13 @@ public class BossDoor : Interactable
     public float openTime = 1.5f; // seconds, also for closing
 
     public override string Prompt => "Open";
-    public override bool CanInteract => !IsOpen;
+    public override bool CanInteract => !IsOpen && !locked;
 
     public bool IsOpen { get; private set; }
 
     Vector3 closedPosition;
     float openAmount; // 0 shut, 1 open
+    bool locked; // during the boss fight
     NavMeshObstacle obstacle;
 
     void Awake()
@@ -32,14 +33,17 @@ public class BossDoor : Interactable
 
     public void Open()
     {
+        locked = false;
         if (IsOpen) return;
         IsOpen = true;
         obstacle.enabled = false;
         Debug.Log("[Level] boss door opened");
     }
 
-    public void Close()
+    // shuts behind the player, only Open() from the boss fight unlocks it
+    public void CloseAndLock()
     {
+        locked = true;
         if (!IsOpen) return;
         IsOpen = false;
         obstacle.enabled = true;

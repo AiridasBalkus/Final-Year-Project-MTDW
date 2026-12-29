@@ -40,8 +40,7 @@ public class EnemyMotor : MonoBehaviour
         agent.speed = speed;
         agent.SetDestination(destination);
 
-        Vector3 dir = agent.desiredVelocity;
-        dir.y = 0f;
+        Vector3 dir = agent.desiredVelocity.Flat();
         if (dir.sqrMagnitude < 0.01f)
         {
             targetVelocity = Vector3.zero;
@@ -66,7 +65,7 @@ public class EnemyMotor : MonoBehaviour
 
     public void TurnTowards(Vector3 direction, float degreesPerSecond)
     {
-        direction.y = 0f;
+        direction = direction.Flat();
         if (direction.sqrMagnitude < 0.0001f) return;
         Quaternion target = Quaternion.LookRotation(direction);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, target, degreesPerSecond * Time.deltaTime);
@@ -113,22 +112,14 @@ public class EnemyMotor : MonoBehaviour
         animator.SetFloat(LocoSpeedMultHash, speedMult);
     }
 
-    // caps the step so a long lunge (boss leap) lands in front of the target
-    float LimitLunge(float step)
-    {
-        if (step <= 0f || LungeTarget == null) return step;
-        Vector3 to = LungeTarget.position - transform.position;
-        to.y = 0f;
-        return Mathf.Min(step, Mathf.Max(0f, to.magnitude - LungeStopDistance));
-    }
-
     void OnAnimatorMove()
     {
         Vector3 delta;
         if (inAction)
         {
             float forward = Vector3.Dot(animator.deltaPosition, transform.forward); // along facing, no sideways drift
-            delta = transform.forward * (forward * actionScale + LimitLunge(lunge.Step(animator)));
+            float lungeStep = lunge.Step(animator, transform, LungeTarget, LungeStopDistance);
+            delta = transform.forward * (forward * actionScale + lungeStep);
         }
         else
         {
@@ -140,8 +131,7 @@ public class EnemyMotor : MonoBehaviour
         agent.nextPosition = before + delta;
         transform.position = agent.nextPosition;
 
-        Vector3 moved = transform.position - before;
-        moved.y = 0f;
+        Vector3 moved = (transform.position - before).Flat();
         actualVelocity = Time.deltaTime > 0f ? moved / Time.deltaTime : Vector3.zero;
         agent.velocity = actualVelocity; // so local avoidance sees how it really moves
     }

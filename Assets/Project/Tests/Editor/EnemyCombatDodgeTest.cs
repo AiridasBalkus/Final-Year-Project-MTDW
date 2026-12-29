@@ -93,7 +93,7 @@ public class EnemyCombatDodgeTest : PlayModeTest
     bool Glowing()
     {
         foreach (Renderer r in glowRenderers)
-            if (r.material.GetColor(EmissionId).maxColorComponent <= 0.01f) return false;
+            if (!r.material.IsKeywordEnabled("_EMISSION") || r.material.GetColor(EmissionId).maxColorComponent <= 0.01f) return false; // without the keyword the colour is never drawn
         return true;
     }
 

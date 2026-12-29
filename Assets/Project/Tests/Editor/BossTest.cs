@@ -101,6 +101,7 @@ public class BossTest : PlayModeTest
             case 11:
                 if (t < 1.8f) break;
                 Check($"door back down ({door.transform.position.y:F2} m)", Mathf.Abs(door.transform.position.y - 2f) < 0.05f);
+                Check("the door can't be opened during the fight", !door.CanInteract);
                 // far corner, so it chases well past its leash
                 Teleport(new Vector3(-10.5f, 0f, 94f), Vector3.forward);
                 Next(2, "2. no leash");
@@ -150,7 +151,7 @@ public class BossTest : PlayModeTest
                 Check($"moves faster ({walkPhase1:F2} -> {boss.WalkSpeed:F2} m/s, x{boss.Boss.phase2MoveSpeedMult})",
                     Mathf.Abs(boss.WalkSpeed - walkPhase1 * boss.Boss.phase2MoveSpeedMult) < 0.001f);
                 Check($"recovers faster (x{boss.RecoverMult})", Mathf.Approximately(boss.RecoverMult, boss.Boss.phase2RecoverMult));
-                boss.Combat.ForceAttack(3);
+                boss.Combat.StartAttack(3);
                 Next(32, "3c. phase 2 swings faster");
                 break;
 

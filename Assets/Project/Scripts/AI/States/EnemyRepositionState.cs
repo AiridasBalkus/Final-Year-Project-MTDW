@@ -1,18 +1,12 @@
 using UnityEngine;
 
 // Faces the player and holds spacing (closes in, strafes, or backs off), then attacks once the wait is over.
-public class EnemyRepositionState : State
+public class EnemyRepositionState : EnemyState
 {
-    readonly EnemyBrain brain;
-    readonly EnemyCombatState combat;
     float attackAt;
     float strafeDir;
 
-    public EnemyRepositionState(EnemyBrain brain, EnemyCombatState combat) : base("Reposition")
-    {
-        this.brain = brain;
-        this.combat = combat;
-    }
+    public EnemyRepositionState(EnemyBrain brain) : base("Reposition", brain) { }
 
     public override void Enter()
     {
@@ -26,13 +20,12 @@ public class EnemyRepositionState : State
         EnemyConfig config = brain.config;
         brain.Motor.TurnTowards(brain.ToTarget, config.turnSpeed);
 
-        if (Time.time >= attackAt)
+        if (Time.time >= attackAt && brain.IsMyTurn())
         {
             int attack = brain.PickAttack();
             if (attack >= 0)
             {
-                combat.Attack.attackIndex = attack;
-                combat.Sub.Change(combat.Attack);
+                brain.Combat.StartAttack(attack);
                 return;
             }
         }

@@ -1,11 +1,7 @@
-public class EnemyChaseState : State
+public class EnemyChaseState : EnemyState
 {
-    readonly EnemyBrain brain;
 
-    public EnemyChaseState(EnemyBrain brain) : base("Chase")
-    {
-        this.brain = brain;
-    }
+    public EnemyChaseState(EnemyBrain brain) : base("Chase", brain) { }
 
     public override void Tick()
     {

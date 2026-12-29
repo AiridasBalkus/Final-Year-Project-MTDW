@@ -17,8 +17,8 @@ public class EnemyBrain : MonoBehaviour
     public EnemyWindUpCue Cue { get; private set; }
     public Vector3 SpawnPoint { get; private set; }
     public Quaternion SpawnRotation { get; private set; }
-    public float WalkSpeed { get; private set; } // m/s, rolled per instance
-    public float RunSpeed { get; private set; }
+    public float WalkSpeed => baseWalkSpeed * MoveSpeedMult; // m/s
+    public float RunSpeed => baseRunSpeed * MoveSpeedMult;
     public string StatePath => machine.Path;
 
     // boss only, null/1 for regular enemies
@@ -27,6 +27,7 @@ public class EnemyBrain : MonoBehaviour
     public List<EnemyAttack> Attacks => Phase == 2 ? Boss.phase2Attacks : config.attacks;
     public float AttackSpeedMult => Phase == 2 ? Boss.phase2AttackSpeedMult : 1f;
     public float RecoverMult => Phase == 2 ? Boss.phase2RecoverMult : 1f;
+    float MoveSpeedMult => Phase == 2 ? Boss.phase2MoveSpeedMult : 1f;
 
     public State Idle { get; private set; }
     public State Alert { get; private set; }
@@ -37,11 +38,15 @@ public class EnemyBrain : MonoBehaviour
     public State Dead { get; private set; }
     public BossPhaseTransitionState PhaseTransition { get; private set; } // boss only
 
+    static readonly List<EnemyBrain> active = new List<EnemyBrain>();
+
     readonly StateMachine machine = new StateMachine();
     CombatStats stats;
     PlayerNoise targetNoise;
+    float baseWalkSpeed, baseRunSpeed; // rolled per instance
     float[] attackReadyAt; // cooldowns, per attack in Attacks
     float leashIgnoredUntil;
+    float attackEndedAt = -100f;
     readonly Queue<float> recentHits = new Queue<float>(); // times of hits taken outside an attack, for retaliation
 
     void Awake()
@@ -59,8 +64,8 @@ public class EnemyBrain : MonoBehaviour
         attackReadyAt = new float[Attacks.Count];
 
         // so two enemies of the same type don't move identically
-        WalkSpeed = Random.Range(config.walkSpeedMin, config.walkSpeedMax);
-        RunSpeed = Random.Range(config.runSpeedMin, config.runSpeedMax);
+        baseWalkSpeed = Random.Range(config.walkSpeedMin, config.walkSpeedMax);
+        baseRunSpeed = Random.Range(config.runSpeedMin, config.runSpeedMax);
         Motor.Acceleration = config.acceleration;
         Motor.LungeTarget = target.transform;
         Motor.LungeStopDistance = config.minDistance;
@@ -78,6 +83,7 @@ public class EnemyBrain : MonoBehaviour
 
     void OnEnable()
     {
+        active.Add(this);
         stats.Damaged += OnDamaged;
         stats.PoiseDamaged += OnPoiseDamaged;
         stats.Died += OnDied;
@@ -86,6 +92,7 @@ public class EnemyBrain : MonoBehaviour
 
     void OnDisable()
     {
+        active.Remove(this);
         stats.Damaged -= OnDamaged;
         stats.PoiseDamaged -= OnPoiseDamaged;
         stats.Died -= OnDied;
@@ -107,7 +114,7 @@ public class EnemyBrain : MonoBehaviour
         machine.Change(next);
     }
 
-    // like a fresh spawn: alive at the spawn point, full health/poise/stamina, idle. Used by rest and respawn
+    // like a fresh spawn: alive at the spawn point, full health/poise/stamina, idle. Used when the player respawns
     public void ResetToSpawn()
     {
         machine.ExitCurrent();
@@ -115,13 +122,7 @@ public class EnemyBrain : MonoBehaviour
         stats.RestoreAll();
         Stamina.Refill();
         Cue.Off();
-        if (Phase == 2)
-        {
-            // undo EnterPhase2, the rolled base speeds aren't stored separately
-            Phase = 1;
-            WalkSpeed /= Boss.phase2MoveSpeedMult;
-            RunSpeed /= Boss.phase2MoveSpeedMult;
-        }
+        Phase = 1;
         attackReadyAt = new float[Attacks.Count];
         recentHits.Clear();
         leashIgnoredUntil = 0f;
@@ -142,8 +143,6 @@ public class EnemyBrain : MonoBehaviour
     public void EnterPhase2()
     {
         Phase = 2;
-        WalkSpeed *= Boss.phase2MoveSpeedMult;
-        RunSpeed *= Boss.phase2MoveSpeedMult;
         attackReadyAt = new float[Attacks.Count];
         Debug.Log($"[Enemy] {name} phase 2");
     }
@@ -151,7 +150,7 @@ public class EnemyBrain : MonoBehaviour
     void OnDamaged(int amount)
     {
         // hits during the roar only do damage; the hit that crosses the threshold starts it
-        if (Boss != null && machine.Current == PhaseTransition) return;
+        if (InPhaseTransition) return;
         if (Boss != null && Phase == 1 && !stats.IsDead && stats.Health <= stats.MaxHealth * Boss.phaseThreshold)
         {
             ChangeState(PhaseTransition);
@@ -186,13 +185,13 @@ public class EnemyBrain : MonoBehaviour
         recentHits.Clear();
         Debug.Log($"[Enemy] {name} retaliates ({config.retaliateHits} hits in {config.retaliateWindow:F1} s)");
         if (machine.Current != Combat) ChangeState(Combat);
-        Combat.ForceAttack(config.retaliateAttack);
+        Combat.StartAttack(config.retaliateAttack);
     }
 
     // changing state exits Attack, which cancels the swing and its glow
     void OnPoiseDamaged(bool broke)
     {
-        if (!broke || machine.Current == Dead || (Boss != null && machine.Current == PhaseTransition)) return;
+        if (!broke || machine.Current == Dead || InPhaseTransition) return;
 
         if (InAttack && CurrentAttack.hyperArmour)
         {
@@ -246,10 +245,21 @@ public class EnemyBrain : MonoBehaviour
 
     public void HealEnd()
     {
-        if (Boss != null && machine.Current == PhaseTransition) PhaseTransition.OnEnd();
+        if (InPhaseTransition) PhaseTransition.OnEnd();
     }
 
-    bool InAttack => machine.Current == Combat && Combat.Sub.Current == Combat.Attack;
+    public bool InAttack => machine.Current == Combat && Combat.Sub.Current == Combat.Attack;
+    bool InPhaseTransition => Boss != null && machine.Current == PhaseTransition;
+
+    public void ReportAttackEnded() => attackEndedAt = Time.time;
+
+    // enemies take turns: nobody starts while another is swinging, or just after. Retaliation ignores this
+    public bool IsMyTurn()
+    {
+        foreach (EnemyBrain other in active)
+            if (other != this && (other.InAttack || Time.time < other.attackEndedAt + config.groupAttackGap)) return false;
+        return true;
+    }
 
     // weighted random pick from attacks that are off cooldown and in reach; -1 if none
     public int PickAttack()
@@ -281,27 +291,11 @@ public class EnemyBrain : MonoBehaviour
         attackReadyAt[i] = Time.time + Attacks[i].cooldown;
     }
 
-    public Vector3 ToTarget
-    {
-        get
-        {
-            Vector3 d = target.transform.position - transform.position;
-            d.y = 0f;
-            return d;
-        }
-    }
+    public Vector3 ToTarget => (target.transform.position - transform.position).Flat();
 
     public float DistanceToTarget => ToTarget.magnitude;
 
-    public float DistanceFromSpawn
-    {
-        get
-        {
-            Vector3 d = transform.position - SpawnPoint;
-            d.y = 0f;
-            return d.magnitude;
-        }
-    }
+    public float DistanceFromSpawn => (transform.position - SpawnPoint).Flat().magnitude;
 
     public float CombatRange
     {

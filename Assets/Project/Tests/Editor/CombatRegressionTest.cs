@@ -18,7 +18,7 @@ public class CombatRegressionTest : PlayModeTest
     // measured from the log
     float dodgeStart = -1f, ifOn = -1f, ifOff = -1f, ifOnRel, ifOffRel, rollEnded = -1f;
     float windupAt = -1f, attackStart = -1f, hitOffset = -1f, cycle = -1f, lastAttackEnded = -1f;
-    bool attackDropped, dodgeDropped, interrupted, dodged, hitLanded, absorbedMidCombo, windupCancelled;
+    bool attackDropped, dodgeDropped, interrupted, dodged, hitLanded, absorbedMidCombo, windupCancelled, facedAway;
 
     // stamina regen
     float dropStamina, regenStart = -1f, regenStartStamina;
@@ -26,7 +26,8 @@ public class CombatRegressionTest : PlayModeTest
 
     // timed dodges and the dummy combo
     float dodgeAt = -1f, comboStart = -1f, poiseHitAt = -1f;
-    const float ComboGap = 0.6f; // seconds
+    const float ComboGap = 1f; // seconds
+    float slowest = 1f; // lowest timeScale seen during the unlocked swing
     int comboAttacks;
 
     protected override void Setup()
@@ -54,7 +55,7 @@ public class CombatRegressionTest : PlayModeTest
         if (line.Contains("winding up")) windupAt = now;
         if (line.Contains("Attacking -> Locomotion")) lastAttackEnded = now;
         if (phase == 2 && line.Contains("Locomotion -> Attacking")) attackStart = now;
-        if (phase == 2 && line.Contains("no lock-on target") && hitOffset < 0f && attackStart > 0f) hitOffset = now - attackStart;
+        if (phase == 2 && (line.Contains("no target in reach") || line.StartsWith("[Hit] Player")) && hitOffset < 0f && attackStart > 0f) hitOffset = now - attackStart;
         if (phase == 2 && line.Contains("Attacking -> Locomotion") && cycle < 0f && attackStart > 0f) cycle = now - attackStart;
         if (phase == 5 && line.Contains("Attacking -> HitReact")) interrupted = true;
         if (line.Contains("DODGED")) dodged = true;
@@ -62,7 +63,7 @@ public class CombatRegressionTest : PlayModeTest
         if (phase == 10 && line.Contains("absorbed by poise, no interrupt (Attacking)")) absorbedMidCombo = true;
         if (line.Contains("staggered, wind-up cancelled")) windupCancelled = true;
 
-        if (line.Contains("no lock-on target")) return;
+        if (line.Contains("no target in reach")) return;
         Log($"{line}   | ST {PlayerStamina.Current:F1} | {Fsm.State} | poise P {PlayerStats.CurrentPoise:F0} D {dummyStats.CurrentPoise:F0}");
     }
 
@@ -170,8 +171,37 @@ public class CombatRegressionTest : PlayModeTest
                     Check($"regen starts {PlayerStamina.regenDelay}s after the action ends ({delay:F2}s)", Mathf.Abs(delay - PlayerStamina.regenDelay) < 0.15f);
                     Check($"regen rate ~{PlayerStamina.regenRate}/s ({rate:F1}/s)", Mathf.Abs(rate - PlayerStamina.regenRate) < 3f);
                     Log($"   measured: player hit lands +{hitOffset:F3}s into an attack, attack lasts {cycle:F3}s");
-                    Go(4, "setup: wait for stamina, stand by the dummy");
+                    Go(31, "no lock-on: a swing hits the nearest target in reach, and nothing behind");
                 }
+                break;
+
+            case 31:
+                if (!seen)
+                {
+                    if (PlayerStamina.Current < 60f || Fsm.State != CombatState.Locomotion) break;
+                    Place();
+                    dummyStats.RestoreAll();
+                    PressAttack();
+                    lastPress = now;
+                    seen = true;
+                    break;
+                }
+                if (!facedAway) slowest = Mathf.Min(slowest, Time.timeScale);
+                if (now - lastPress < 1.3f) break;
+                if (!facedAway)
+                {
+                    facedAway = true;
+                    Check($"unlocked swing hits the dummy in front ({dummyStats.Health}/{dummyStats.MaxHealth})", dummyStats.Health < dummyStats.MaxHealth);
+                    Check($"landing it gives a hit-stop that ends (slowest {slowest:F2}, now {Time.timeScale:F2})", slowest < 0.1f && Time.timeScale == 1f);
+                    dummyStats.RestoreAll();
+                    Place();
+                    Teleport(Fsm.transform.position, -Fsm.transform.forward);
+                    PressAttack();
+                    lastPress = now;
+                    break;
+                }
+                Check($"unlocked swing facing away misses it ({dummyStats.Health}/{dummyStats.MaxHealth})", dummyStats.Health == dummyStats.MaxHealth);
+                Go(4, "setup: wait for stamina, stand by the dummy");
                 break;
 
             case 4:

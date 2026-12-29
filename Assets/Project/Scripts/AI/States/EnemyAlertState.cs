@@ -1,15 +1,11 @@
 using UnityEngine;
 
 // Short "noticed you" pause facing the player before the chase.
-public class EnemyAlertState : State
+public class EnemyAlertState : EnemyState
 {
-    readonly EnemyBrain brain;
     float chaseAt;
 
-    public EnemyAlertState(EnemyBrain brain) : base("Alert")
-    {
-        this.brain = brain;
-    }
+    public EnemyAlertState(EnemyBrain brain) : base("Alert", brain) { }
 
     public override void Enter()
     {

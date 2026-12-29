@@ -35,9 +35,7 @@ public class PlayerInteractor : MonoBehaviour
         foreach (Interactable i in interactables)
         {
             if (!i.CanInteract) continue;
-            Vector3 d = i.transform.position - transform.position;
-            d.y = 0f;
-            float dist = d.magnitude;
+            float dist = (i.transform.position - transform.position).Flat().magnitude;
             if (dist <= i.range && dist < best)
             {
                 best = dist;

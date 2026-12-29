@@ -22,8 +22,16 @@ public class AttackLunge
         attack = null;
     }
 
-    // forward metres to move this frame
-    public float Step(Animator animator)
+    // forward metres to move this frame, stopping stopDistance short of the target (if there is one)
+    public float Step(Animator animator, Transform self, Transform target, float stopDistance)
+    {
+        float step = NextStep(animator);
+        if (target == null) return step;
+        float room = (target.position - self.position).Flat().magnitude - stopDistance;
+        return Mathf.Min(step, Mathf.Max(0f, room));
+    }
+
+    float NextStep(Animator animator)
     {
         if (attack == null || attack.lungeDistance <= 0f) return 0f;
 

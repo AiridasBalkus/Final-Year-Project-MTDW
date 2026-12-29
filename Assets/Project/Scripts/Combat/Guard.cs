@@ -16,8 +16,7 @@ public class Guard : MonoBehaviour
     public bool Covers(Vector3 attackerPosition)
     {
         if (!Active) return false;
-        Vector3 toAttacker = attackerPosition - transform.position;
-        toAttacker.y = 0f;
+        Vector3 toAttacker = (attackerPosition - transform.position).Flat();
         return Vector3.Angle(transform.forward, toAttacker) <= blockHalfAngle;
     }
 

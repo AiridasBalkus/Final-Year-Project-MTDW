@@ -1,19 +1,16 @@
 // Composite: Reposition -> Attack -> Recover -> Reposition.
-public class EnemyCombatState : State
+public class EnemyCombatState : EnemyState
 {
     public EnemyRepositionState Reposition { get; }
     public EnemyAttackState Attack { get; }
     public EnemyRecoverState Recover { get; }
 
-    readonly EnemyBrain brain;
-
-    public EnemyCombatState(EnemyBrain brain) : base("Combat")
+    public EnemyCombatState(EnemyBrain brain) : base("Combat", brain)
     {
-        this.brain = brain;
         Sub = new StateMachine();
-        Reposition = new EnemyRepositionState(brain, this);
-        Attack = new EnemyAttackState(brain, this);
-        Recover = new EnemyRecoverState(brain, this);
+        Reposition = new EnemyRepositionState(brain);
+        Attack = new EnemyAttackState(brain);
+        Recover = new EnemyRecoverState(brain);
     }
 
     public override void Enter()
@@ -21,8 +18,8 @@ public class EnemyCombatState : State
         Sub.Change(Reposition);
     }
 
-    // straight into an attack, skipping the reposition wait, reach check and cooldown (retaliation)
-    public void ForceAttack(int index)
+    // no reach or cooldown check: Reposition picks an attack that passes them, retaliation skips them
+    public void StartAttack(int index)
     {
         Attack.attackIndex = index;
         Sub.Change(Attack);
