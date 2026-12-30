@@ -1,6 +1,6 @@
 > *"A slow, deliberate Souls-like where every attack is a warning and every mistake is your own."*
 
-<img src="./media/image1.png" style="width:6.01667in;height:6.01667in" alt="Images with solid fill" />
+<img src="./media/title-image.png" style="width:6.01667in;height:6.01667in" alt="Mino The Dark Worlds: the Wanderer faces the Hollow Warden" />
 
 > Name: Airidas Balkus
 >
@@ -10,7 +10,7 @@
 >
 > Supervisor: Giuseppe "Pino" De Francesco
 >
-> Submission Date: \[DD/MM/YYYY\]
+> Submission Date: 01/01/2027
 
 # Contents
 
@@ -23,6 +23,7 @@
   - [2.1. Game Concept](#21-game-concept)
     - [2.1.1 High Concept](#211-high-concept)
     - [2.1.2 Design Goals](#212-design-goals)
+    - [2.1.3 Aim and Objectives](#213-aim-and-objectives)
   - [2.2. Feature Set](#22-feature-set)
   - [2.3. Genre](#23-genre)
   - [2.4. Target Audience](#24-target-audience)
@@ -129,6 +130,7 @@
     - [11.6.1 Functional Testing](#1161-functional-testing)
     - [11.6.2 Playtesting and Evaluation](#1162-playtesting-and-evaluation)
     - [11.6.3 Performance Testing](#1163-performance-testing)
+  - [11.7 Semester 1 Reflection](#117-semester-1-reflection)
 - [12. Appendices](#12-appendices)
   - [12.1. Credits](#121-credits)
     - [12.1.1 Images](#1211-images)
@@ -136,7 +138,8 @@
     - [12.1.3 Animations](#1213-animations)
     - [12.1.4 Audio](#1214-audio)
     - [12.1.5 Other](#1215-other)
-  - [12.2. References](#122-references)
+    - [12.1.6 Asset Sources](#1216-asset-sources)
+  - [12.2. Academic References](#122-academic-references)
   - [12.3. Project Logs](#123-project-logs)
 
 # Revision History
@@ -148,8 +151,9 @@
 | 15/10/2026 | 0.2     | Some Content Added from my FYP Plan v2, with feedback from the supervisor, scoped reduced, hour budget corrected, engine version corrected, evaluation plan added, references added, AI Usage logged.                                                               | Airidas Balkus |
 | 21/10/2026 | 0.3     | Sprint 1: Implementation documented, movement, camera and lock-on, controls, footstep audio and combat model (event-driven state machine with FIFO event queue)                                                                                                     | Airidas Balkus |
 | 12/11/2026 | 0.4     | Sprint 2: code-driven movement (supervisor feedback), stats and damage formula, stamina, poise and stagger, block, heal, Enemy A with the hierarchical FSM and perception, automated Play-mode tests. Movement, combat, AI, interface and testing sections written. | Airidas Balkus |
-| 14/12/2026 | 0.5     | Sprints 3 and 4: Enemy B, boss, Area01, checkpoints, menus, balance, character models, impact effects and sound documented. Screenshots, references and credits added.                                                                                              | Airidas Balkus |
-| 29/12/2026 | 0.6     | Documentation clean-up for Report 1 and interview.                                                                                                                                                                                                                  | Airidas Balkus |
+| 28/12/2026 | 0.5     | Sprints 3 and 4: Enemy B, boss, Area01, checkpoints, menus, balance, character models, impact effects and sound documented. Screenshots, references and credits added.                                                                                              | Airidas Balkus |
+| 29/12/2026 | 0.6     | Documentation clean-up for Report 1 and interview. Player death animation and release candidate 2.                                                                                                                                                                  | Airidas Balkus |
+| 30/12/2026 | 0.7     | Title page image, academic references, playtest schedule and semester 1 reflection added.                                                                                                                                                                           | Airidas Balkus |
 
 
 # Purpose of this Document
@@ -170,7 +174,7 @@ This Game Design Document (GDD) outlines Mino - The Dark Worlds, a souls-like th
 
 ***File Repository:*** [https://github.com/AiridasBalkus/Final-Year-Project-MTDW](https://github.com/AiridasBalkus/Final-Year-Project-MTDW)
 
-***Build versus buy approach:*** Mix of both. All gameplay systems (player controller, combat, stats, enemy AI, boss) are built in C#, Character and weapon models are made in Blender, animations and audio are sourced from free asset libraries (e.g. Mixamo). Further custom assets will be made in Blender in semester 2 if time allows.
+***Build versus buy approach:*** Mix of both. All gameplay systems (player controller, combat, stats, enemy AI, boss) are built in C#. Character and weapon models are made in Blender, animations and audio are sourced from free asset libraries (e.g. Mixamo). Further custom assets will be made in Blender in semester 2 if time allows.
 
 ## 1.2 Target Platform
 
@@ -183,20 +187,22 @@ This Game Design Document (GDD) outlines Mino - The Dark Worlds, a souls-like th
 ## 1.3 Tools and Third-Party Packages
 
 
-| Tool/ Package               | Version          | Licence/Royalty         | Purpose                                |
-| --------------------------- | ---------------- | ----------------------- | -------------------------------------- |
-| Unity                       | 6.6 (6000.6.0f1) | Free                    | Game Engine                            |
-| Visual Studio               | 2026             | Free                    | C# Development                         |
-| Git + GitHub (Git with LFS) | 2.55.0.windows.3 | Free                    | Version Control and repository hosting |
-| Trello                      | -                | Free Plan               | Sprint board and backlog               |
-| Mixamo (Adobe)              | -                | Free for commercial use | Character animations and skeleton      |
-| Blender                     | 5.3.1            | Free                    | Character and weapon models            |
-| AI Navigation               | 2.0.16           | Unity Package           | NavMesh pathfinding for enemies        |
-| Cinemachine                 | 6.6.0            | Unity Package           | Camera work                            |
-| Input System                | 1.20.1           | Unity Package           | Keyboard/mouse and gamepad             |
-| ProBuilder                  | 6.1.3            | Unity Package           | Grey-box level geometry                |
-| Universal Render Pipeline   | 17.6.0           | Unity Package           | Rendering                              |
-| Unity UI (TextMesh Pro)     | 2.6.0            | Unity Package           | HUD and menus                          |
+| Tool/ Package               | Version          | Licence/Royalty         | Purpose                                                                     |
+| --------------------------- | ---------------- | ----------------------- | --------------------------------------------------------------------------- |
+| Unity                       | 6.6 (6000.6.0f1) | Free                    | Game Engine                                                                 |
+| Visual Studio               | 2026             | Free                    | C# Development                                                              |
+| Git + GitHub (Git with LFS) | 2.55.0.windows.3 | Free                    | Version Control and repository hosting                                      |
+| Trello                      | -                | Free Plan               | Sprint board and backlog                                                    |
+| MarkdownEditor              | 1.0.0            | Free - Made myself      | Create nice looking markdown files with export capabilities to pdf and word |
+| Microsoft Forms             | -                | Free - Student          | For playtest feedback (Questionnaires)                                      |
+| Mixamo (Adobe)              | -                | Free for commercial use | Character animations and skeleton                                           |
+| Blender                     | 5.3.1            | Free                    | Character and weapon models                                                 |
+| AI Navigation               | 2.0.16           | Unity Package           | NavMesh pathfinding for enemies                                             |
+| Cinemachine                 | 6.6.0            | Unity Package           | Camera work                                                                 |
+| Input System                | 1.20.1           | Unity Package           | Keyboard/mouse and gamepad                                                  |
+| ProBuilder                  | 6.1.3            | Unity Package           | Grey-box level geometry                                                     |
+| Universal Render Pipeline   | 17.6.0           | Unity Package           | Rendering                                                                   |
+| Unity UI (TextMesh Pro)     | 2.6.0            | Unity Package           | HUD and menus                                                               |
 
 
 # 2. Game Overview
@@ -209,17 +215,33 @@ A Souls-like combat slice of slow, deliberate combat in which every enemy attack
 
 ### 2.1.2 Design Goals
 
-The design is built on three pillars, each expressed as a target player experience in the sense of the MDA framework [(Hunicke, LeBlanc and Zubek, 2004).](#122-references) Each pillar has a rule the design must follow, and a measure used in the evaluation (see [Test Plan](#116-test-plan)).
+The design is built on three pillars, each expressed as a target player experience in the sense of the MDA framework [(Hunicke, LeBlanc and Zubek, 2004).](#122-academic-references) Each pillar has a rule the design must follow, and a measure used in the evaluation (see [Test Plan](#116-test-plan)).
 
 
-| **Pillar**          | **Design rule**                                                                                                                                                   | **Measured by**                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Satisfying impact   | Every successful hit produces immediate feedback, hit-stop, camera shake, hit reaction and audio are triggered on the same animation event that resolves the hit. | Questionnaire items on hit impact; GEQ positive affect                 |
-| Fair and readable   | Every enemy attack has a visual and audio wind-up. Randomness affects how much damage a hit deals, never whether a correctly timed dodge or block succeeds.       | Questionnaire items on readability and fairness; GEQ tension/annoyance |
-| Weighted commitment | Attacks, dodges, blocks and heals all cost stamina and have a recovery window. No action is risk-free.                                                            | Questionnaire items on stamina; observed deaths from stamina depletion |
+| **Pillar**          | **Design rule**                                                                                                                                                                                                                                                                                                                            | **Measured by**                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Satisfying impact   | Every successful hit produces immediate feedback, hit-stop, camera shake, hit reaction and audio are triggered on the same animation event that resolves the hit. Hit-stop, screen shake and sound are established ways to communicate the importance of a hit [(Pichlmair and Johansen, 2022)](#122-academic-references).                 | Questionnaire items on hit impact; GEQ positive affect                 |
+| Fair and readable   | Every enemy attack has a visual and audio wind-up. Randomness affects how much damage a hit deals, never whether a correctly timed dodge or block succeeds. This follows the GameFlow criteria that players should receive immediate feedback and feel in control of their actions [(Sweetser and Wyeth, 2005)](#122-academic-references). | Questionnaire items on readability and fairness; GEQ tension/annoyance |
+| Weighted commitment | Attacks, dodges, blocks and heals all cost stamina and have a recovery window. No action is risk-free.                                                                                                                                                                                                                                     | Questionnaire items on stamina; observed deaths from stamina depletion |
 
 
 **Current build:** hit-stop, camera shake, sparks and hit audio trigger on every landed or blocked hit. Wind-ups have a visual glow and a sound.
+
+### 2.1.3 Aim and Objectives
+
+**Aim:** to build a combat slice that feels satisfying and fair, where hits are worked out from range, angle and stats instead of physics collisions.
+
+
+| **Objective**                                                                                                         | **Status**                  |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| 1. Build a stat-based combat system with animation-event hit resolution, using range and angle checks.                | Built                       |
+| 2. Build a responsive player controller with lock-on, dodge with invincibility frames, blocking, stamina and healing. | Built                       |
+| 3. Build a modular, data-driven enemy AI framework, and create two enemy types mostly through configuration.          | Built                       |
+| 4. Implement a two-phase boss battle.                                                                                 | Built                       |
+| 5. Design a small level that introduces mechanics in order, with checkpoints.                                         | Built as grey box           |
+| 6. Evaluate the slice with 10-20 minute playtests and a questionnaire.                                                | Semester 2 (see 11.6.2)     |
+| 7. Deliver a playable grey-box demo.                                                                                  | Built (release candidate 2) |
+
 
 ## 2.2. Feature Set
 
@@ -246,15 +268,15 @@ Third-person action RPG, Souls-like (in the lineage of FromSoftware's Dark Souls
 
 ## 2.4. Target Audience
 
-Players who enjoy challenging action games, in particular players familiar with Souls-like titles, on Windows PC with keyboard and mouse or gamepad. Target rating: \[PEGI 16\]. Playtest participants are students aged 18 or over (see [Test Plan](#116-test-plan)).
+Players who enjoy challenging action games, in particular players familiar with Souls-like titles, on Windows PC with keyboard and mouse or gamepad. Target rating: PEGI 16. All playtest participants are students or adults aged 18 or over (see [Test Plan](#116-test-plan)).
 
 ## 2.5. Game Flow Summary
 
-Main Menu into New Game into start room into first checkpoint into combat segments into pre-boss room with a second checkpoint into boss room into victory screen into Main Menu. On death the death screen is shown, and the player respawns at the last checkpoint with enemies reset. The pause menu is available at any time during gameplay, except over the death and victory screens.
+This is the current Game Flow - Main Menu into New Game into start room into first checkpoint into combat segments into pre-boss room with a second checkpoint into boss room into victory screen into Main Menu. On death the death screen is shown, and the player respawns at the last checkpoint with enemies reset. The pause menu is available at any time during gameplay, except over the death and victory screens.
 
 ## 2.6. Look and Feel
 
-Dark fantasy with heavy, desaturated tones and warm accents. Two reference directions are under consideration. Direction A is a lighter, painterly palette dominated by off-white, grey, coral/orange and maroon. Direction B is a typical dark Souls-like palette of near-black stone lit by warm torchlight with cold blue highlights. The slice remains grey box until semester 2, the final direction is chosen before the art pass.
+Dark fantasy with heavy, desaturated tones and warm accents. Two reference directions are under consideration; I will decide on this after I get some initial feedback on the current demo build. Direction A is a lighter, painterly palette dominated by off-white, grey, coral/orange and maroon. Direction B is a typical dark Souls-like palette of near-black stone lit by warm torchlight with cold blue highlights. The slice remains grey box until semester 2, the final direction is chosen before the art pass.
 
 <img src="./media/image3.png" style="width:5.2in;height:2.74444in" />
 
@@ -275,27 +297,27 @@ Dark fantasy with heavy, desaturated tones and warm accents. Two reference direc
 ## 2.7. Project Scope
 
 
-| **Item**            | **Quantity**  | **Notes**                                          |
-| ------------------- | ------------- | -------------------------------------------------- |
-| Areas               | 1 + boss room | Start, checkpoint and combat rooms within one area |
-| Player characters   | 1             |                                                    |
-| Weapons             | 1             |                                                    |
-| Regular enemy types | 2             | Built on one shared HFSM framework                 |
-| Bosses              | 1             | Two phases                                         |
-| NPCs                | 0             |                                                    |
-| Checkpoints         | 2             | One after the start room, one before the boss room |
-| Player stats        | 5             | Vitality, Endurance, Strength, Precision, Poise    |
-| Stat upgrades       | -             | Stretch - only if time allows                      |
+| **Item**            | **Quantity**  | **Notes**                                                        |
+| ------------------- | ------------- | ---------------------------------------------------------------- |
+| Areas               | 1 + boss room | Start, checkpoint and combat rooms within one area               |
+| Player characters   | 1             | Characters are currently placeholders - I'll remodel them myself |
+| Weapons             | 1             | Placeholders for demo                                            |
+| Regular enemy types | 2             | Built on one shared HFSM framework                               |
+| Bosses              | 1             | Two phases                                                       |
+| NPCs                | 0             | Optional                                                         |
+| Checkpoints         | 2             | One after the start room, one before the boss room               |
+| Player stats        | 5             | Vitality, Endurance, Strength, Precision, Poise                  |
+| Stat upgrades       | -             | Stretch - only if time allows                                    |
 
 
 # 3. Unique Selling Points
 
-Mino The Dark Worlds is a Souls-like game designed around balanced difficulty. Its separate mechanics appear in other games; however, this games distinction lies in combing them so players can understand and learn from each hit they take. 
+Mino The Dark Worlds is a Souls-like game designed around balanced difficulty. Its separate mechanics appear in other games; however, this game's distinction lies in combining them so players can understand and learn from each hit they take. 
 
-- **Skills determines hits**, not luck a well time dodge never fails, Chance only affects the damage a hit causes, unlike other RPG's where a dice role may determine whether and attack connects.  *Demo: evading and then receiving attacks from Enemy A in the starting room (see 4.2.5)*
-- **Every attack gives a warning**, Every Enemy, including the boss, uses the same orange glow and sound before, while some Souls-likes reserve the distinct warnings for special moves. *Demo:*  *The same cue on Enemy A, Enemy B and the boss (see 8.1.2).*
-- **Group battles remain easy to read**, Enemies grouped together take turns to attack, so the player is challenges by positioning and stamina rather than many hits landing all at once. *Demo: Three Enemy A in the hall (see 8.1.4).*
-- **Button mashing is punished**, Hitting Enemy B or the boss three times in quick succession triggers an immediate counterattack, this in turn teaches the player the benefits of attacking in short bursts. *Demo: mashing Enemy B in the corridor, then attacking twice and backing off (see 5.3.3.2)*
+- **Skill determines hits, not luck.** A well-timed dodge never fails. Chance only affects the damage a hit causes, unlike other RPGs where a dice roll may determine whether an attack connects.  *Demo: evading and then receiving attacks from Enemy A in the starting room (see 4.2.5)*
+- **Every attack gives a warning.** Every enemy, including the boss, uses the same orange glow and sound before an attack, while some Souls-likes reserve the distinct warnings for special moves. *Demo: the same cue on Enemy A, Enemy B and the boss (see 8.1.2).*
+- **Group battles remain easy to read.** Enemies grouped together take turns to attack, so the player is challenged by positioning and stamina rather than many hits landing all at once. *Demo: Three Enemy A in the hall (see 8.1.4).*
+- **Button mashing is punished.** Hitting Enemy B or the boss three times in quick succession triggers an immediate counterattack. This in turn teaches the player the benefits of attacking in short bursts. *Demo: mashing Enemy B in the corridor, then attacking twice and backing off (see 5.3.3.2)*
 
 
 
@@ -305,7 +327,7 @@ Mino The Dark Worlds is a Souls-like game designed around balanced difficulty. I
 
 ### 4.1.1. Objectives
 
-Fight through the area, open the boss door and defeat The Hollow Warden. There are no side objectives.
+Spawn in, fight through the area, open the boss door and defeat The Hollow Warden. There are no side objectives.
 
 ### 4.1.2. Game Progression
 
@@ -326,13 +348,17 @@ Each combat room adds one new challenge:
 
 ### 4.1.4. Play Flow
 
-In a fight the player locks on, waits for a wind-up, then dodges, blocks or moves out of reach, and attacks during the enemy's recovery. Stamina limits how many of these actions fit together, and heals are used between attacks. Resting at a checkpoint refills health, stamina and heal charges. Dying returns the player to the last checkpoint and brings the enemies back.
+In a fight the player locks on, waits for a wind-up, then dodges, blocks or moves out of reach, and attacks during the enemy's recovery, the player can also attack while not being locked on. Stamina limits how many of these actions fit together, and heals are used between attacks. Resting at a checkpoint refills health, stamina and heal charges. Dying returns the player to the last checkpoint and brings the enemies back.
 
 <img src="./media/combat.png" style="width:6in" />
 
 > Figure 3 - A group fight in the hall, with the HUD in the top-left.
 
 ### 4.1.5. Player and Genre Expectations
+
+Players who know the genre will find the features they expect: lock-on, a stamina bar, a dodge roll with invincibility frames, blocking, limited heals that refill at checkpoints, and a boss with its own health bar.
+
+Some things differ from a typical Souls-like. Resting does not bring beaten enemies back, only dying does. There is no currency to lose on death and no levelling. Poise and stagger are used, but there are no parries, backstabs or ranged attacks.
 
 ## 4.2. Mechanics
 
@@ -344,7 +370,7 @@ Physics is only used for character collision with the level (CharacterController
 
 #### 4.2.2.1. General Movement
 
-Movement is driven by code. Speeds are set in metres per second in a data asset (Player\_Movement) and the character is moved through Unity's CharacterController, which handles collision with the level. The first version used root motion, where the animation clips decided how far the character moved. It was replaced after supervisor feedback so that speed is a design value rather than a property of a clip, and so that different characters do not all move at exactly the same speed.
+Movement is driven by code. Speeds are set in metres per second in a data asset (Player\_Movement) and the character is moved through Unity's CharacterController, which handles collision with the level. The first version used root motion, so the animation clips decided how far the character moved. This gave me little control, so after feedback from my supervisor I made speed a design value. It also lets different characters move at different speeds.
 
 
 | **Gait**           | **Input**                            | **Speed** |
@@ -413,7 +439,7 @@ Combat uses no colliders or physics hitboxes. Every outcome is computed by code 
 
 Whether an attack connects is deterministic. Probability only affects how much damage a hit deals, and not whether a correctly timed dodge works, as seen in the [Fair and Readable Pillar](#212-design-goals)
 
-**Player Combat State Machine:** The player's combat system uses a finite state machine with eight states. Attacks and dodges can only start from the "Locomotion" and "Blocking" states, a hit that breaks poise interrupts every state except if the state is HitReact and or Dead, and each reaction returns through the end event on its clip, except GuardBroken, which ends on a timer.
+**Player Combat State Machine:** The player's combat system uses a finite state machine with eight states. Attacks and dodges can only start from the "Locomotion" and "Blocking" states, a hit that breaks poise interrupts every state except HitReact and Dead, and each reaction returns through the end event on its clip, except GuardBroken, which ends on a timer.
 
 
 | **State**   | **Entered when**                                             | **Left when**                                                                 |
@@ -428,7 +454,11 @@ Whether an attack connects is deterministic. Probability only affects how much d
 | Dead        | Health reaches 0                                             | Respawn                                                                       |
 
 
-**Event queue.** Every input and combat event (AttackPressed, DodgePressed, HealPressed, HitReceived, BlockHit, GuardBreak and AnimationFinished) is added to one first-in, first-out queue with a timestamp, using C#'s Queue&lt;T&gt;. Only the state machine reads the queue and only it sets the Animator's Attack, Dodge, Hit, BlockHit and GuardBreak triggers. Each frame the queue is processed once, in order. An event older than 0.5 s is found to be expired and is dropped. An event the current state can handle is processed, which may change the state. Any other event is put back in its original order to wait. Because a single state machine handles one event at a time, two events can never act on the player at once, which removes race conditions such as a hit and an attack setting animation trigger in the same frame.
+<img src="./media/player-states.png" style="width:6in" />
+
+> Figure 4 - The player's combat states and what moves between them.
+
+**Event queue.** Every input and combat event (AttackPressed, DodgePressed, HealPressed, HitReceived, BlockHit, GuardBreak and AnimationFinished) is added to one first-in, first-out queue with a timestamp, using C#'s Queue&lt;T&gt;. Only the state machine reads the queue and only it sets the Animator's Attack, Dodge, Hit, BlockHit, GuardBreak and Die triggers. Each frame the queue is processed once, in order. An event older than 0.5 s is dropped. An event the current state can handle is processed, which may change the state. Any other event is put back in its original order to wait. Because a single state machine handles one event at a time, two events can never act on the player at once, which removes race conditions such as a hit and an attack setting animation triggers in the same frame.
 
 **Input buffering.** The queue means when an input is pressed at the wrong moment it is not lost. An attack pressed just before the current swing ends waits in the queue and plays straight after it, instead of being ignored or cancelling the swing. A press made too early still expires, so the player cannot queue up a long chain of attacks. Processing strictly from the front of the queue was tried first and deadlocked: a waiting attack press sat at the front and blocked the swing's own AnimationFinished event behind it, so the swing could never end and the press expired. Letting each event be checked in order, with waiting events put back, fixed this.
 
@@ -615,9 +645,15 @@ Health, stamina and heals differ in position and shape as well as colour. Attack
 
 ### 5.1.1 Back Story
 
+The slice focuses on combat, and no back story has been written yet.
+
 ### 5.1.2 Plot Elements
 
+There are no plot elements in the current build beyond reaching and defeating The Hollow Warden.
+
 ### 5.1.3 Game Progression
+
+The story does not change as the player progresses. Progress through the level is described in 4.1.2 and 6.1.7.
 
 ### 5.1.4 Cut Scenes
 
@@ -626,6 +662,8 @@ There are no cut scenes.
 ## 5.2 Game World
 
 ### 5.2.1 General Look and Feel of World
+
+The world is a grey box in semester 1. The intended look is dark fantasy, with two reference directions described in 2.6. This will be decided after I do the playtest, on the 18th of January.
 
 ### 5.2.2 The Area
 
@@ -655,7 +693,7 @@ If the player dies, the boss resets and the door reopens. When the boss dies, th
 
 <img src="./media/boss-fight.png" style="width:6in" />
 
-> Figure 4 - The Hollow Warden in the boss room.
+> Figure 5 - The Hollow Warden in the boss room.
 
 ## 5.3 Characters
 
@@ -663,7 +701,11 @@ If the player dies, the boss resets and the door reopens. When the boss dies, th
 
 #### 5.3.1.1 Back Story
 
+Not written yet (see 5.1.1).
+
 #### 5.3.1.2 Look
+
+A hooded knight in steel armour with a blue hood and cloth, carrying a sword and a round shield (see Figure 9).
 
 #### 5.3.1.2.1 Physical Characteristics
 
@@ -683,7 +725,7 @@ All clips come from the Mixamo Sword and Shield Pack.
 | Heal         | PowerUp (placeholder)                                      | HealApply, HealEnd               |
 | Hit reaction | Hit\_Body                                                  | HitReactEnd                      |
 | Guard break  | Hit\_Shield                                                | -                                |
-| Death | Death\_Backward | - |
+| Death        | Death\_Backward                                            | -                                |
 
 
 #### 5.3.1.3 Special Abilities
@@ -859,7 +901,7 @@ Reach the boss room and defeat The Hollow Warden.
 
 <img src="./media/level-map.png" style="width:6in" />
 
-> Figure 5 - Area01 from above, start on the left.
+> Figure 6 - Area01 from above, start on the left.
 
 ### 6.1.5 Critical Path
 
@@ -943,11 +985,11 @@ The camera is built with Cinemachine 6.6.0 and uses two cameras: a free-look orb
 
 ### 7.1.4.2 Collision Handling
 
-Both cameras use Cinemachine's Deoccluder, which pulls the camera forward when level geometry blocks its view of the player. The camera keeps a 0.2 m radius from walls.
+Both cameras use Cinemachine's Deoccluder, which pulls the camera forward when level geometry blocks its view of the player. The camera keeps a 0.2 m radius from walls. 
 
 ### 7.1.5 Lighting Models
 
-One real-time directional light with soft shadows, plus ambient light from the default skybox. No lighting is baked. Tonemapping, bloom and vignette are applied through a global volume. The wind-up glow and the shield flash are emissive materials. Lighting for the final art direction has not been done.
+One real-time directional light with soft shadows, plus ambient light from the default skybox. No lighting is baked. Tonemapping, bloom and vignette are applied through a global volume. The wind-up glow and the shield flash are emissive materials.
 
 ## 7.2 Control System
 
@@ -970,7 +1012,7 @@ Controls use the Input System with one Input Actions asset. A single PlayerInput
 
 ## 7.3 Audio
 
-The game has footsteps, combat sounds and wind-up sounds (see 7.5). There is no ambient sound or voice acting.
+The game has footsteps, combat sounds and wind-up sounds (see 7.5). There is no ambient sound or voice acting yet.
 
 ## 7.4 Music
 
@@ -994,11 +1036,11 @@ There is no music in the current build.
 
 Each swing also has a whoosh on its AttackHit event, and enemies play a sword-drawing sound as a wind-up starts. Both are pitched lower for Enemy B and the boss.
 
-**Sources.** The sounds are free recordings, not made for this project: metal clashes for blocks, a hammer on metal for the guard break, body impacts for hits and kills, short swishes for swings. Leading silence was trimmed so each sound starts on its animation event. Pitch varies by about 6% on every hit and swing so repeats sound less identical. Credits are in 12.1.4.
+**Sources.** The sounds are free recordings, not made for this project: metal clashes for blocks, a hammer on metal for the guard break, body impacts for hits and kills, short swishes for swings. Pitch varies by about 6% on every hit and swing so repeats sound less identical.
 
 ## 7.6 Help System
 
-The Controls panel in the main and pause menus lists every binding. An on-screen prompt shows the key and action when the player is close to a checkpoint or the boss door. There are no tutorial messages.
+The Controls panel in the main and pause menus lists every binding. An on-screen prompt shows the key and action when the player is close to a checkpoint or the boss door. There are no tutorial messages yet.
 
 # 8. Artificial Intelligence
 
@@ -1007,6 +1049,8 @@ The Controls panel in the main and pause menus lists every binding. An on-screen
 ### 8.1.1 Architecture
 
 Enemy AI uses a small generic hierarchical finite state machine: states can contain their own sub-state machines, so behaviour like "Combat" is broken into smaller states without one large switch statement. All behaviour values (ranges, speeds, attack list, weights, cooldowns, recovery time) live in a config asset, so Enemy B is mostly a new config, an animator override and a prefab variant, and the boss is built the same way. Enemies reuse the player's combat systems: CombatStats, HitResolver, AttackData, poise and the lock-on target.
+
+**Why not behaviour trees.** I considered behaviour trees, but the enemies do not have very complex AI with a lot of different behaviours, so an HFSM is less work. HFSMs are commonly used in the games industry, and the strict hierarchy of a behaviour tree can make it less reactive [(Dragert, Kienzle and Verbrugge, 2012)](#122-academic-references).
 
 ### 8.1.2 States and Transitions
 
@@ -1023,6 +1067,10 @@ Enemy AI uses a small generic hierarchical finite state machine: states can cont
 | Return             | Walks back to its spawn point; fights back if hit                                     | Arrives home, or notices the player again 5 m back inside the leash            |
 | Dead               | Body falls; lock-on target disabled                                                   | -                                                                              |
 
+
+<img src="./media/enemy-states.png" style="width:6in" />
+
+> Figure 7 - The enemy state machine. Combat has its own sub-state machine.
 
 ### 8.1.3 Attack Selection
 
@@ -1045,7 +1093,7 @@ The boss uses the same state machine as the regular enemies, with a BossConfig a
 | Phases               | One                                    | Two                                             |
 
 
-**Phase transition.** The hit that takes the boss to 50% health or below cancels what it is doing and starts the PhaseTransition state, a roar (the Idle\_SwordSwing clip). The boss cannot be staggered during the roar but still takes damage. When the roar ends, phase 2 begins: the leap is added, and attacks, recovery and movement are faster (see 5.3.4.4).
+**Phase transition.** The hit that takes the boss to 50% health or below cancels what it is doing and starts the PhaseTransition state, a sword flourish (the Idle\_SwordSwing clip). The boss cannot be staggered during it but still takes damage. When it ends, phase 2 begins: the leap is added, and attacks, recovery and movement are faster (see 5.3.4.4).
 
 ## 8.3 Support AI
 
@@ -1060,6 +1108,8 @@ Pathfinding uses Unity's AI Navigation package with a baked NavMesh. The NavMesh
 # 9. Technical
 
 ## 9.1 Target Hardware
+
+A 64-bit Windows 10 or 11 PC with a dedicated graphics card, aiming for 60 fps (see 11.6.3). The current build is about 187 MB. Minimum specifications have not been measured yet.
 
 ## 9.2 Development Hardware and Software
 
@@ -1076,34 +1126,39 @@ Pathfinding uses Unity's AI Navigation package with a baked NavMesh. The NavMesh
 
 ## 9.3 Development Procedures and Standards
 
-Work is done on feature branches on GitHub, and I make all commits myself after reviewing the changes. AI-assisted work is done with Claude Code, constrained by a local CLAUDE.md file (kept out of the repository) that records the tech stack, the design rules (no colliders, event-driven combat, deterministic hits) and boundaries (no package installs or changes outside the project folder without asking). Each task starts with a plan that I review before any code is written, and ends with automated Play-mode tests (see 11.6.1).
+Work is done on feature branches on GitHub, and I make all commits myself after reviewing the changes. AI-assisted work is done with Claude Code, constrained by a local CLAUDE.md file (kept out of the repository) that records the tech stack, the design rules (no colliders, event-driven combat, deterministic hits) and boundaries (no package installs or changes outside the project folder without asking). Each task starts with a plan that I create and review before any code is written and ends with automated Play-mode tests, and also my own playtests (see 11.6.1).
 
 ## 9.4 Game Engine
 
-Unity 6.6 will be used for this project; it is a supported version and will continue to be supported for a while as there is no end-of-support date announced.
+Unity 6.6 is used for this project; it is a supported version and will continue to be supported for a while as there is no end-of-support date announced.
 
 ## 9.5 Scripting Language
 
-C#
+C#. The main scripts and how they connect are shown below. The player and the enemies share HitResolver and CombatStats, so both fight by the same rules.
+
+<img src="./media/system-overview.png" style="width:6in" />
+
+> Figure 8 - The main systems and the information passed between them.
 
 ## 9.6 AI-Assisted Development
 
 
-| **Date**   | **Tool**                | **Task**                                                                                                                                                                                                              | **How the output was checked**                                                         |
-| ---------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| 10/2026    | Claude (Anthropic)      | Template for the FYP plan                                                                                                                                                                                             | Reviewed and filled in by me.                                                          |
-| 10/2026    | Claude (Anthropic)      | Initial damage formula                                                                                                                                                                                                | Explained and then adjusted by me.                                                     |
-| 10/2026    | Claude (Anthropic)      | Colour palette extraction from reference art                                                                                                                                                                          | Checked against the reference images.                                                  |
-| 15/10/2026 | Claude (Anthropic)      | GDD structure combined from two templates                                                                                                                                                                             | Checked against both templates removed unnecessary parts.                              |
-| 10/2026    | Claude Code (Anthropic) | Player controller, camera and lock-on scripts                                                                                                                                                                         | Plan reviewed before coding; tested in Play mode; scripts explained to the supervisor. |
-| 29/10/2026 | Claude Code (Anthropic) | Footstep audio, combat state machine with event queue, hit resolution with i-frames                                                                                                                                   | Plan reviewed; scripted Play-mode timing tests; animation events placed by me.         |
-| 11/2026    | Claude Code (Anthropic) | Stats, damage formula, stamina, poise, Enemy A hierarchical FSM, automated tests                                                                                                                                      | Plans reviewed; damage numbers checked by hand; tests run from the editor menu.        |
-| 12/11/2026 | Claude Code (Anthropic) | Code-driven movement, block, heal, enemy hearing                                                                                                                                                                      | Plan reviewed; 80 automated checks; play-tested by me.                                 |
-| 20/11/2026 | Claude Code (Anthropic) | Enemy B, Area01 grey box, checkpoints, death and respawn                                                                                                                                                              | Automated Play-mode tests.                                                             |
-| 03/12/2026 | Claude Code (Anthropic) | Main menu, pause menu, balance changes                                                                                                                                                                                | Automated Play-mode tests.                                                             |
-| 22/12/2026 | Claude Code (Anthropic) | Boss fight and victory screen                                                                                                                                                                                         | Automated Play-mode tests.                                                             |
-| 28/12/2026 | Claude Code (Anthropic) | Character and weapon models, generated by scripts in Blender; animation changes; hit-stop, camera shake and sparks; balance spreadsheet;  | 182 automated checks; the attack speed and turn-taking came from my own playtest.      |
-| 29/12/2026 | Claude Code (Anthropic) | GDD: figures and references filled in from the project                                                                                                                                 | \[ \]                                                                                  |
+| **Date**   | **Tool**                | **Task**                                                                                                                                 | **How the output was checked**                                                                                                                    |
+| ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 10/2026    | Claude (Anthropic)      | Template for the FYP plan                                                                                                                | Reviewed and filled in by me.                                                                                                                     |
+| 10/2026    | Claude (Anthropic)      | Initial damage formula                                                                                                                   | Explained and then adjusted by me.                                                                                                                |
+| 10/2026    | Claude (Anthropic)      | Colour palette extraction from reference art                                                                                             | Checked against the reference images.                                                                                                             |
+| 15/10/2026 | Claude (Anthropic)      | GDD structure combined from two templates                                                                                                | Checked against both templates removed unnecessary parts.                                                                                         |
+| 10/2026    | Claude Code (Anthropic) | Player controller, camera and lock-on scripts                                                                                            | Plan reviewed before coding; tested in Play mode; scripts explained to the supervisor.                                                            |
+| 29/10/2026 | Claude Code (Anthropic) | Footstep audio, combat state machine with event queue, hit resolution with i-frames                                                      | Plan reviewed; scripted Play-mode timing tests; animation events placed by me.                                                                    |
+| 11/2026    | Claude Code (Anthropic) | Stats, damage formula, stamina, poise, Enemy A hierarchical FSM, automated tests                                                         | Plans reviewed; damage numbers checked by hand; tests run from the editor menu.                                                                   |
+| 12/11/2026 | Claude Code (Anthropic) | Code-driven movement, block, heal, enemy hearing                                                                                         | Plan reviewed; 80 automated checks; play-tested by me, modified and fixed by me.                                                                  |
+| 20/11/2026 | Claude Code (Anthropic) | Enemy B, Area01 grey box, checkpoints, death and respawn                                                                                 | Automated Play-mode tests. Verified myself by playtesting.                                                                                        |
+| 03/12/2026 | Claude Code (Anthropic) | Main menu, pause menu, balance changes                                                                                                   | Automated Play-mode tests.<br>Verified myself by playtesting, and also manually tuning the values myself.                                         |
+| 22/12/2026 | Claude Code (Anthropic) | Boss fight and victory screen                                                                                                            | Automated Play-mode tests. Verified myself by playtesting.                                                                                        |
+| 28/12/2026 | Claude Code (Anthropic) | Character and weapon models, generated by scripts in Blender; animation changes; hit-stop, camera shake and sparks; balance spreadsheet; | 182 automated checks; the attack speed and turn-taking came from my own playtest. Read over the balance sheet and checked over the values myself. |
+| 29/12/2026 | Claude Code (Anthropic) | GDD: figures and references filled in from the project                                                                                   | I double-checked the figures myself in the project and compared them to the GDD and balance sheet.                                                |
+| 30/12/2026 | Claude Code (Anthropic) | GDD: proofreading, short descriptions of the build, title page image.                                                                    | Reviewed the title image before using it. Checked the suggested corrections.                                                                      |
 
 
 # 10. Game Art
@@ -1114,13 +1169,20 @@ No concept art was drawn for this project. The two reference directions and thei
 
 ## 10.2 Style Guides
 
+There is no separate style guide. The rules followed so far are:
+
+- Every character uses the Mixamo skeleton, one material and 2048 x 2048 textures.
+- The orange glow is only used for attack wind-ups, so it always means an attack is coming.
+- Menus and the HUD use the MedievalSharp font.
+- The world palette will come from the direction chosen in 2.6.
+
 ## 10.3 Characters
 
 The four characters were made in Blender and share the Mixamo skeleton, so they can use the same animation clips. Each has one material with 2048 x 2048 albedo, normal and mask (metallic, occlusion, smoothness) textures.
 
 <img src="./media/characters.png" style="width:6in" />
 
-> Figure 6 - The Wanderer, Hollow Soldier, Bulwark and Hollow Warden, front and back. Not to scale: in the game the Bulwark is 1.25 times and the Warden 1.6 times larger.
+> Figure 9 - The Wanderer, Hollow Soldier, Bulwark and Hollow Warden, front and back. Not to scale: in the game the Bulwark is 1.25 times and the Warden 1.6 times larger.
 
 
 | **Character**     | **Role** | **Triangles (body)** |
@@ -1157,21 +1219,23 @@ Hit sparks are a particle effect. Menus and the HUD use the MedievalSharp font (
 
 ## 11.1 Project Methodology
 
-For the project I will be going for a solo adaptation of Scrum. The reason I am going for this approach is because the design depends on playtest feedback and the supervisor meets me every Friday, which gives a natural sprint review
+The project uses a solo adaptation of Scrum. I chose this approach because the design depends on playtest feedback and the supervisor meets me every Friday, which gives a natural sprint review.
 
 ## 11.2 Detailed Schedule
 
 The FYP is worth 15 credits, which corresponds to 375-450 hours for the whole year, including all contingency.
 
 
-| **Period** | **Weeks**               | **Hours per week** | **Total hours**               |
-| ---------- | ----------------------- | ------------------ | ----------------------------- |
-| Semester 1 | 8 (sprints 1-4)         | 12.5               | 100                           |
-| Semester 2 | \[\~12\] (sprints 5-10) | 25                 | 300                           |
-| Total      |                         |                    | 400 (320 planned + 80 buffer) |
+| **Period** | **Weeks**         | **Hours per week** | **Total hours**               | Actual |
+| ---------- | ----------------- | ------------------ | ----------------------------- | ------ |
+| Semester 1 | 8 (sprints 1-4)   | 12.5               | 100                           | 106    |
+| Semester 2 | 12 (sprints 5-10) | 25                 | 300                           |        |
+| Total      |                   |                    | 400 (320 planned + 80 buffer) |        |
 
 
 
+
+&nbsp;
 
 
 | **Sprint** | **Weeks** | **Goal**                                                                                                                                   | **Milestone**                           |
@@ -1179,20 +1243,20 @@ The FYP is worth 15 credits, which corresponds to 375-450 hours for the whole ye
 | 1          | 1-2       | Project setup (Unity 6.6, GitHub, Trello); player movement and camera, evaluation plan and Ethics form                                     | Ethics form submitted                   |
 | 2          | 3-4       | Stats and damage formula, stamina, poise and stagger, Enemy A with hierarchical FSM, code-driven movement, block and heal, automated tests | Player combat feature-complete; Enemy A |
 | 3          | 5-6       | Enemy B, Area01 grey-box level, checkpoints, death and respawn                                                                             | Enemy B; Area01 grey box                |
-| 4          |           |                                                                                                                                            |                                         |
-| 5          |           |                                                                                                                                            |                                         |
-| 6          |           |                                                                                                                                            |                                         |
-| 7          |           |                                                                                                                                            |                                         |
-| 8          |           |                                                                                                                                            |                                         |
-| 9          |           |                                                                                                                                            |                                         |
-| 10         |           |                                                                                                                                            |                                         |
+| 4          | 7-8       | Menus, boss battle, character and weapon models, hit feedback, balance                                                                     | Grey-box demo; Report 1                 |
+| 5          | 9-10      | Fixes from the Report 1 feedback; formal playtest round 1 on the demo; choose the art direction                                            | Playtest round 1; art direction chosen  |
+| 6          | 11-12     | Environment art and lighting                                                                                                               | Start room to hall dressed              |
+| 7          | 13-14     | Boss room art, music and ambient sound, final heal animation                                                                               | Whole level dressed                     |
+| 8          | 15-16     | Formal playtest round 2; balance changes                                                                                                   | Playtest round 2                        |
+| 9          | 17-18     | Changes from round 2; stat upgrades if time allows                                                                                         | Feature freeze                          |
+| 10         | 19-20     | Final fixes, report and demo video                                                                                                         | Final build and report                  |
 
 
 *The GDD is written alongside development in every sprint.*
 
 ## 11.3 Schedule Management
 
-Trello. It is free, its Kanban board matches a solo sprint workflow (Backlog, Sprint, In Progress, Done), and card checklists and due dates are enough for one developer. Board link: \[available when I create one\]
+Trello. It is free, its Kanban board matches a solo sprint workflow. Board link: [Mino - The Dark Worlds | Trello](https://trello.com/b/swWzzPfW/mino-the-dark-worlds)
 
 ## 11.4 Version Control
 
@@ -1201,14 +1265,14 @@ Git with GitHub. GitHub provides free hosting and a full commit history as evide
 ## 11.5 Risk Analysis
 
 
-| **ID** | **Risk**                                    | **Likelihood** | **Impact** | **Mitigation**                                                                                                 |
-| ------ | ------------------------------------------- | -------------- | ---------- | -------------------------------------------------------------------------------------------------------------- |
-| R1     | Tasks take longer than planned              | High           | Medium     | 20% buffer per sprint; stretch goals cut first                                                                 |
-| R2     | Scope exceeds the 400-hour budget           | Medium         | High       | Scope reduced to one area, boss room and two enemy types; hours logged per sprint and compared with the budget |
-| R3     | Animation-driven combat feels wrong         | Medium         | High       | Combat test scene in sprint 2 to tune timings before level work                                                |
-| R4     | Lack of art and animation assets            | Medium         | Medium     | Mixamo and free assets; grey box until semester 2                                                              |
-| R5     | Clashes with other modules' deadlines       | High           | Medium     | Small sprint goals; progress reviewed at Friday calls                                                          |
-| R6     | Ethics approval delayed, blocking playtests | Medium         | High       | Ethics form submitted in sprint 1                                                                              |
+| **ID** | **Risk**                                    | **Likelihood** | **Impact** | **Mitigation**                                                                                                 |        |
+| ------ | ------------------------------------------- | -------------- | ---------- | -------------------------------------------------------------------------------------------------------------- | ------ |
+| R1     | Tasks take longer than planned              | High           | Medium     | 20% buffer per sprint; stretch goals cut first                                                                 |        |
+| R2     | Scope exceeds the 400-hour budget           | Medium         | High       | Scope reduced to one area, boss room and two enemy types; hours logged per sprint and compared with the budget |        |
+| R3     | Animation-driven combat feels wrong         | Medium         | High       | Combat test scene in sprint 2 to tune timings before level work                                                |        |
+| R4     | Lack of art and animation assets            | Medium         | Medium     | Mixamo and free assets; grey box until semester 2                                                              |        |
+| R5     | Clashes with other modules' deadlines       | High           | Medium     | Small sprint goals; progress reviewed at Friday calls                                                          |        |
+| R6     | Ethics approval delayed, blocking playtests | Medium         | High       | Ethics form submitted in sprint 1                                                                              | Closed |
 
 
 ## 11.6 Test Plan
@@ -1239,15 +1303,15 @@ The tests caught real bugs during development: the slash creeping forward on eve
 
 ### 11.6.2 Playtesting and Evaluation
 
-The product is evaluated through playtesting with questionnaires. The plan below is the basis for the Ethics form, which is submitted in sprint 1. No data is collected before approval.
+The product is evaluated through playtesting with questionnaires. The plan below is the basis for the Ethics form, which was submitted in sprint 1. Ethics approval was granted before any of the data was collected. The first questionnaire is available at [Mino The Dark Worlds - Playtest Questionnaire – Fill out form](https://forms.cloud.microsoft/e/x6AL3v09kv)
 
 
 | **Item**      | **Plan**                                                                                                                                                                                                                                                    |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sessions      | Informal grey-box playtest in sprint 4 (feedback notes only). Formal round 1 in sprint 8 and round 2 in sprint 10.                                                                                                                                          |
-| Participants  | 10 volunteer students aged 18+ per formal round. Prior Souls-like experience recorded as a category (none / some / a lot).                                                                                                                                  |
+| Sessions      | Informal grey-box playtest in sprint 4 (feedback notes only). Formal round 1 on the grey-box demo on 18 January 2027, after the interview. Formal round 2 in sprint 8.                                                                                      |
+| Participants  | 10 volunteers aged 18+ per formal round, students or other adults. Prior Souls-like experience recorded as a category (none / some / a lot).                                                                                                                |
 | Procedure     | Information sheet and consent form, 10-20 minutes of play with a printed control sheet and no other help, questionnaire about 5 to 10 minutes long.                                                                                                         |
-| Instrument 1  | Game Experience Questionnaire core module [(IJsselsteijn, de Kort and Poels, 2013)](#122-references), competence, challenge, tension/annoyance and positive affect.                                                                                         |
+| Instrument 1  | Game Experience Questionnaire core module [(IJsselsteijn, de Kort and Poels, 2013)](#122-academic-references), competence, challenge, tension/annoyance and positive affect.                                                                                |
 | Instrument 2  | Custom 5-point Likert items mapped to the design pillars, e.g. "Enemy attacks were easy to read before they hit", "When I was hit, I understood why", "Damage variation felt fair", "Hits felt impactful", "When I ran out of stamina it was my own fault". |
 | Instrument 3  | Open questions: best moment, most frustrating moment, suggested change.                                                                                                                                                                                     |
 | Observation   | Anonymous counts recorded by the game or the observer: deaths, cause of death (e.g. stamina depleted), time to reach the boss.                                                                                                                              |
@@ -1259,6 +1323,14 @@ The product is evaluated through playtesting with questionnaires. The plan below
 
 Unity Profiler checks against the 60-fps target at the end of each semester-2 sprint.
 
+## 11.7 Semester 1 Reflection
+
+- What went well - All the sprints went well, and I did end up with a playable grey-box demo, that can in fact be played from the main menu to the victory screen. I logged 106 hours versus the 100 planned hours, but I accounted for that in the "buffer". Planning a shared, data-driven framework paid off because I was able to reuse all the same combat code and same states for all three enemies, with a new configuration for each.
+- What was the hardest - Since my original controller used a root motion, the character's movement was in turn determined by the animation clips. I changed it to be code-driven movement in sprint 2 after receiving feedback from my supervisor. Although I had to redo some work, this allowed me to control speed as a design value. Another issue was the event queue, which resulted in deadlock when processing only from the front since a waiting attack prevented the event that ended the current swing.
+- What I would do differently -  I would playtest by hand earlier, instead of leaving group fights until sprint 4. I would also commit smaller changes more often and also write the report as I went, rather than leaving a lot of it near the deadline. AI tools sped up the work, but it can get sidetracked easily and go off script and give you completely different outcomes than expected, so I had to go over the work myself, fix values and check whether it's following my intended design.
+- What did I learn - Passing tests do not guarantee that the game feels right. The automated checks were successful; however, some of the combat was too difficult for me to play because the player's attack took too long and the timing was off, so I shortened the attack and made enemies take turns.
+- What comes next in semester 2 - Semester 2 starts with the first formal playtest on the 18th of January but before that I have the Q&amp;A on Wednesday the 6th of January. The playtest results will guide the balance changes and the choice of art direction, followed by the environment art, music and a second playtest, and if I have time, I will try to implement some stretch goals.
+
 # 12. Appendices
 
 ## 12.1. Credits
@@ -1266,10 +1338,11 @@ Unity Profiler checks against the 60-fps target at the end of each semester-2 sp
 ### 12.1.1 Images
 
 
-| **Asset**                  | **Author / Source**      | **Licence** | **Link**                                                                                                                                                                                                |
-| -------------------------- | ------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reference art, direction A | Luis Lopers, ArtStation  | -           | \[[ArtStation - souls like](https://www.artstation.com/artwork/xzO5d4)                                                                                                                                  |
-| Reference art, direction B | Oana Runaldi, ArtStation | -           | \[[ArtStation - Radiant Resilience: A Glowing Escape from Chaos and Despair 5 \| Artworks](https://www.artstation.com/marketplace/p/YBW7y/radiant-resilience-a-glowing-escape-from-chaos-and-despair-5) |
+| **Asset**                  | **Author / Source**                                                             | **Licence** | **Link**                                                                                                                                                                                              |
+| -------------------------- | ------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title page image           | Rendered in Blender from the project's own models, with Claude Code (Anthropic) | -           | Docs/media/title-image.png                                                                                                                                                                            |
+| Reference art, direction A | Luis Lopers, ArtStation                                                         | -           | [ArtStation - souls like](https://www.artstation.com/artwork/xzO5d4)                                                                                                                                  |
+| Reference art, direction B | Oana Runaldi, ArtStation                                                        | -           | [ArtStation - Radiant Resilience: A Glowing Escape from Chaos and Despair 5 \| Artworks](https://www.artstation.com/marketplace/p/YBW7y/radiant-resilience-a-glowing-escape-from-chaos-and-despair-5) |
 
 
 ### 12.1.2 Models
@@ -1300,7 +1373,7 @@ Unity Profiler checks against the 60-fps target at the end of each semester-2 sp
 | Footsteps (footstep-on-concrete-1 to 4)                         | SFX Library                                              | Free        | [SFX Library](https://www.sfxlibrary.com/category/footstep)                               |
 
 
-The combat sounds were trimmed, converted to mono and levelled for the game. Full references are in 12.2.
+The combat sounds were trimmed, converted to mono and levelled for the game. Full sources are in 12.1.6.
 
 ### 12.1.5 Other
 
@@ -1310,13 +1383,9 @@ The combat sounds were trimmed, converted to mono and levelled for the game. Ful
 | MedievalSharp font | wmk69               | SIL Open Font License 1.1 | [OFL](https://openfontlicense.org) |
 
 
-## 12.2. References
+### 12.1.6 Asset Sources
 
 artisticdude (2011). *RPG Sound Pack*. \[online\] OpenGameArt.org. Available at: [https://opengameart.org/content/rpg-sound-pack](https://opengameart.org/content/rpg-sound-pack) \[Accessed 28 Dec. 2026\].
-
-Hunicke, R., LeBlanc, M. and Zubek, R. (2004). *MDA: A formal approach to game design and game research*. In: *Proceedings of the AAAI Workshop on Challenges in Game AI*. \[online\] AAAI, pp.1-5. Available at: [https://users.cs.northwestern.edu/\~hunicke/MDA.pdf](https://users.cs.northwestern.edu/~hunicke/MDA.pdf) \[Accessed 15 Oct. 2026\].
-
-IJsselsteijn, W.A., de Kort, Y.A.W. and Poels, K. (2013). *The game experience questionnaire*. \[online\] Eindhoven: Technische Universiteit Eindhoven. Available at: [https://research.tue.nl/en/publications/the-game-experience-questionnaire/](https://research.tue.nl/en/publications/the-game-experience-questionnaire/) \[Accessed 15 Oct. 2026\].
 
 Independent.nu (2009). *37 hits/punches*. \[online\] OpenGameArt.org. Available at: [https://opengameart.org/content/37-hitspunches](https://opengameart.org/content/37-hitspunches) \[Accessed 28 Dec. 2026\].
 
@@ -1326,14 +1395,26 @@ StarNinjas (2021). *20 Sword Sound Effects (Attacks and Clashes)*. \[online\] Op
 
 Vehicle (2015). *Fantasy Sound Effects (Tinysized SFX)*. \[online\] OpenGameArt.org. Available at: [https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) \[Accessed 28 Dec. 2026\].
 
+## 12.2. Academic References
+
+Dragert, C., Kienzle, J. and Verbrugge, C. (2012). *Statechart-based AI in practice*. In: *Proceedings of the AAAI Conference on Artificial Intelligence and Interactive Digital Entertainment*, 8(1), pp.136-141. \[online\] Available at: [https://doi.org/10.1609/aiide.v8i1.12515](https://doi.org/10.1609/aiide.v8i1.12515) \[Accessed 30 Dec. 2026\].
+
+Hunicke, R., LeBlanc, M. and Zubek, R. (2004). *MDA: A formal approach to game design and game research*. In: *Proceedings of the AAAI Workshop on Challenges in Game AI*. \[online\] AAAI, pp.1-5. Available at: [https://users.cs.northwestern.edu/\~hunicke/MDA.pdf](https://users.cs.northwestern.edu/~hunicke/MDA.pdf) \[Accessed 15 Oct. 2026\].
+
+IJsselsteijn, W.A., de Kort, Y.A.W. and Poels, K. (2013). *The game experience questionnaire*. \[online\] Eindhoven: Technische Universiteit Eindhoven. Available at: [https://research.tue.nl/en/publications/the-game-experience-questionnaire/](https://research.tue.nl/en/publications/the-game-experience-questionnaire/) \[Accessed 15 Oct. 2026\].
+
+Pichlmair, M. and Johansen, M. (2022). *Designing game feel: A survey*. IEEE Transactions on Games, 14(2), pp.138-152. \[online\] Available at: [https://doi.org/10.1109/TG.2021.3072241](https://doi.org/10.1109/TG.2021.3072241) \[Accessed 30 Dec. 2026\].
+
+Sweetser, P. and Wyeth, P. (2005). *GameFlow: A model for evaluating player enjoyment in games*. Computers in Entertainment, 3(3), p.3. \[online\] Available at: [https://doi.org/10.1145/1077246.1077253](https://doi.org/10.1145/1077246.1077253) \[Accessed 30 Dec. 2026\].
+
 ## 12.3. Project Logs
 
 
 | **Sprint** | **Planned**                                                             | **Completed**                                                                                                                                                                                                             | **Hours** | **Notes**                                                              |
 | ---------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------- |
-| 1          | Project setup; player movement and camera; evaluation plan; Ethics form | Setup; controller; camera with lock-on; Ethics form submitted. Ahead of plan: footsteps, combat state machine with event queue, dodge with i-frames.                                                                      | 12        | Movement later changed from root motion to code (supervisor feedback). |
-| 2          | Combat systems and first enemy                                          | Stats, damage formula, stamina, HUD, poise, Enemy A, code-driven movement, block, heal, 80 automated checks.                                                                                                              | 22        | Next: Enemy B, grey-box level and checkpoint.                          |
-| 3          | Enemy B, grey-box level and checkpoint                                  | Enemy B with retaliation and hyper armour, Area01 grey box, checkpoints, death screen and respawn (14/11/2026).                                                                                                           | 18        |                                                                        |
-| 4          | Menus (UI), boss battle, weapons models, hit feedback, balancees        | Main menu, pause and controls screens, boss with two phases and victory screen, character and weapon models, impact effects, combat sounds, balance spreadsheet, group combat changes, 182 automated checks (22/12/2026). | 14        |                                                                        |
+| 1          | Project setup; player movement and camera; evaluation plan; Ethics form | Setup; controller; camera with lock-on; Ethics form submitted. Ahead of plan: footsteps, combat state machine with event queue, dodge with i-frames.                                                                      | 26        | Movement later changed from root motion to code (supervisor feedback). |
+| 2          | Combat systems and first enemy                                          | Stats, damage formula, stamina, HUD, poise, Enemy A, code-driven movement, block, heal, 80 automated checks.                                                                                                              | 32        | Next: Enemy B, grey-box level and checkpoint.                          |
+| 3          | Enemy B, grey-box level and checkpoint                                  | Enemy B with retaliation and hyper armour, Area01 grey box, checkpoints, death screen and respawn (20/11/2026).                                                                                                           | 26        |                                                                        |
+| 4          | Menus (UI), boss battle, weapon models, hit feedback, balance           | Main menu, pause and controls screens, boss with two phases and victory screen, character and weapon models, impact effects, combat sounds, balance spreadsheet, group combat changes, 182 automated checks (28/12/2026). | 22        |                                                                        |
 
 
